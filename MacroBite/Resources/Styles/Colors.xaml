@@ -1,47 +1,68 @@
 ﻿<?xml version="1.0" encoding="UTF-8" ?>
 <?xaml-comp compile="true" ?>
-<ResourceDictionary 
+<ResourceDictionary
     xmlns="http://schemas.microsoft.com/dotnet/2021/maui"
     xmlns:x="http://schemas.microsoft.com/winfx/2009/xaml">
 
-    <!-- MacroBite Culinary & Nutrition Palette -->
-    <Color x:Key="Primary">#2E7D32</Color>
-    <Color x:Key="PrimaryDark">#66BB6A</Color>
-    <Color x:Key="PrimaryDarkText">#1B2E1E</Color>
-    <Color x:Key="Secondary">#E8F5E9</Color>
-    <Color x:Key="SecondaryDarkText">#81C784</Color>
-    <Color x:Key="Tertiary">#1B5E20</Color>
+    <!-- Brand & Accent Palette (Dark Theme) -->
+    <Color x:Key="Primary">#1B7A43</Color>
+    <Color x:Key="PrimaryDark">#4ADE80</Color>
+    <Color x:Key="PrimaryDarkText">#0E2A19</Color>
+    <Color x:Key="PrimarySoftDark">#1A3325</Color>
+    <Color x:Key="Secondary">#D7EFE0</Color>
+    <Color x:Key="SecondaryDarkText">#6EE7A0</Color>
+    <Color x:Key="Tertiary">#114E2B</Color>
 
-    <!-- Macro & Nutrition Semantic Colors -->
-    <Color x:Key="CaloriesColor">#EF6C00</Color>
-    <Color x:Key="ProteinColor">#1E88E5</Color>
-    <Color x:Key="CarbsColor">#F9A825</Color>
-    <Color x:Key="FatColor">#E53935</Color>
-    <Color x:Key="FavoriteColor">#E53935</Color>
+    <Color x:Key="HeroGradientStart">#176939</Color>
+    <Color x:Key="HeroGradientEnd">#0F4C3A</Color>
 
-    <Color x:Key="DarkBackground">#141816</Color>
-    <Color x:Key="LightOnDarkBackground">#E2E8E4</Color>
-    <Color x:Key="LightBackground">#F5F7F5</Color>
-    <Color x:Key="DarkOnLightBackground">#121A14</Color>
+    <!-- Surface & Elevation Hierarchy -->
+    <Color x:Key="DarkBackground">#0E1311</Color>
+    <Color x:Key="DarkSecondaryBackground">#18201C</Color>
+    <Color x:Key="DarkSurfaceSubtle">#222D28</Color>
+    <Color x:Key="DarkBorder">#2A3831</Color>
+    <Color x:Key="DarkBorderStrong">#3E5248</Color>
 
-    <Color x:Key="LightSecondaryBackground">#FFFFFF</Color>
-    <Color x:Key="DarkSecondaryBackground">#1E2521</Color>
+    <!-- Typography Colors -->
+    <Color x:Key="LightOnDarkBackground">#F2F7F4</Color>
+    <Color x:Key="TextSecondaryDark">#B0C2B7</Color>
+    <Color x:Key="TextMutedDark">#85998D</Color>
 
-    <Color x:Key="White">White</Color>
-    <Color x:Key="Black">Black</Color>
-    <Color x:Key="Magenta">#D81B60</Color>
-    <Color x:Key="MidnightBlue">#193449</Color>
-    <Color x:Key="OffBlack">#1f1f1f</Color>
+    <!-- Semantic Macro & Nutrition Colors -->
+    <Color x:Key="CaloriesColor">#EA580C</Color>
+    <Color x:Key="CaloriesSoftDark">#382114</Color>
+    <Color x:Key="CaloriesTextDark">#FB923C</Color>
 
-    <Color x:Key="Gray100">#E4E8E5</Color>
-    <Color x:Key="Gray200">#C8CFC9</Color>
-    <Color x:Key="Gray300">#A5B0A8</Color>
-    <Color x:Key="Gray400">#7E8C82</Color>
-    <Color x:Key="Gray500">#5E6B62</Color>
-    <Color x:Key="Gray600">#3B443E</Color>
-    <Color x:Key="Gray900">#212622</Color>
-    <Color x:Key="Gray950">#141715</Color>
+    <Color x:Key="ProteinColor">#2563EB</Color>
+    <Color x:Key="ProteinSoftDark">#162742</Color>
+    <Color x:Key="ProteinTextDark">#60A5FA</Color>
 
+    <Color x:Key="CarbsColor">#D97706</Color>
+    <Color x:Key="CarbsSoftDark">#362811</Color>
+    <Color x:Key="CarbsTextDark">#FBBF24</Color>
+
+    <Color x:Key="FatColor">#DB2777</Color>
+    <Color x:Key="FatSoftDark">#38182A</Color>
+    <Color x:Key="FatTextDark">#F472B6</Color>
+
+    <Color x:Key="FavoriteColor">#E11D48</Color>
+    <Color x:Key="FavoriteSoftDark">#3A1722</Color>
+
+    <!-- Neutrals -->
+    <Color x:Key="White">#FFFFFF</Color>
+    <Color x:Key="Black">#0B0F0D</Color>
+    <Color x:Key="OffBlack">#181E1B</Color>
+
+    <Color x:Key="Gray100">#E5ECE7</Color>
+    <Color x:Key="Gray200">#CFD9D2</Color>
+    <Color x:Key="Gray300">#A5B5AA</Color>
+    <Color x:Key="Gray400">#6E8275</Color>
+    <Color x:Key="Gray500">#526458</Color>
+    <Color x:Key="Gray600">#39463E</Color>
+    <Color x:Key="Gray900">#1E2621</Color>
+    <Color x:Key="Gray950">#121714</Color>
+
+    <!-- Brushes -->
     <SolidColorBrush x:Key="PrimaryBrush" Color="{StaticResource Primary}"/>
     <SolidColorBrush x:Key="SecondaryBrush" Color="{StaticResource Secondary}"/>
     <SolidColorBrush x:Key="TertiaryBrush" Color="{StaticResource Tertiary}"/>
@@ -53,12 +74,4 @@
     <SolidColorBrush x:Key="CarbsBrush" Color="{StaticResource CarbsColor}"/>
     <SolidColorBrush x:Key="FatBrush" Color="{StaticResource FatColor}"/>
 
-    <SolidColorBrush x:Key="Gray100Brush" Color="{StaticResource Gray100}"/>
-    <SolidColorBrush x:Key="Gray200Brush" Color="{StaticResource Gray200}"/>
-    <SolidColorBrush x:Key="Gray300Brush" Color="{StaticResource Gray300}"/>
-    <SolidColorBrush x:Key="Gray400Brush" Color="{StaticResource Gray400}"/>
-    <SolidColorBrush x:Key="Gray500Brush" Color="{StaticResource Gray500}"/>
-    <SolidColorBrush x:Key="Gray600Brush" Color="{StaticResource Gray600}"/>
-    <SolidColorBrush x:Key="Gray900Brush" Color="{StaticResource Gray900}"/>
-    <SolidColorBrush x:Key="Gray950Brush" Color="{StaticResource Gray950}"/>
 </ResourceDictionary>

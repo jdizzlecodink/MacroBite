@@ -1,0 +1,239 @@
+<?xml version="1.0" encoding="utf-8" ?>
+<Border xmlns="http://schemas.microsoft.com/dotnet/2021/maui"
+        xmlns:x="http://schemas.microsoft.com/winfx/2009/xaml"
+        xmlns:pageModels="clr-namespace:MacroBite.PageModels"
+        xmlns:models="clr-namespace:MacroBite.Models"
+        xmlns:sf="clr-namespace:Syncfusion.Maui.Toolkit.TextInputLayout;assembly=Syncfusion.Maui.Toolkit"
+        xmlns:toolkit="http://schemas.microsoft.com/dotnet/2022/maui/toolkit"
+        x:Class="MacroBite.Pages.Controls.DailyMacroTrackerView"
+        Style="{StaticResource CardStyle}"
+        x:DataType="pageModels:MainPageModel">
+
+    <Border.Resources>
+        <toolkit:InvertedBoolConverter x:Key="InvertedBoolConverter"/>
+    </Border.Resources>
+
+    <VerticalStackLayout Spacing="14">
+        <!-- Header -->
+        <Grid ColumnDefinitions="*,Auto,Auto" ColumnSpacing="8">
+            <VerticalStackLayout Spacing="2" VerticalOptions="Center">
+                <Label Text="Today's Macro Goals" Style="{StaticResource Title3}"/>
+                <Label Text="Personal daily intake &amp; remaining targets"
+                       Style="{StaticResource Caption2}"
+                       TextColor="{StaticResource TextMutedDark}"/>
+            </VerticalStackLayout>
+
+            <Button Grid.Column="1"
+                    Text="Clear"
+                    IsVisible="{Binding HasTodayLogs}"
+                    Command="{Binding ClearTodayLogsCommand}"
+                    Style="{StaticResource OutlineButton}"
+                    Padding="12,6"
+                    MinimumHeightRequest="36"
+                    FontSize="13"
+                    VerticalOptions="Center"/>
+
+            <Button Grid.Column="2"
+                    Text="{Binding EditGoalsButtonText}"
+                    Command="{Binding ToggleEditGoalsCommand}"
+                    Style="{StaticResource SecondaryButton}"
+                    Padding="12,6"
+                    MinimumHeightRequest="36"
+                    FontSize="13"
+                    VerticalOptions="Center"/>
+        </Grid>
+
+        <!-- Inline Goal Editor -->
+        <Border Style="{StaticResource SubtleSurfaceStyle}"
+                IsVisible="{Binding IsEditingGoals}"
+                Padding="14">
+            <VerticalStackLayout Spacing="12">
+                <Label Text="Customize Daily Targets" Style="{StaticResource Body2Strong}"/>
+                <Grid ColumnDefinitions="*,*,*,*" ColumnSpacing="8">
+                    <sf:SfTextInputLayout Hint="Calories">
+                        <Entry Text="{Binding TargetCalories}" Keyboard="Numeric"/>
+                    </sf:SfTextInputLayout>
+                    <sf:SfTextInputLayout Grid.Column="1" Hint="Protein (g)">
+                        <Entry Text="{Binding TargetProtein}" Keyboard="Numeric"/>
+                    </sf:SfTextInputLayout>
+                    <sf:SfTextInputLayout Grid.Column="2" Hint="Carbs (g)">
+                        <Entry Text="{Binding TargetCarbs}" Keyboard="Numeric"/>
+                    </sf:SfTextInputLayout>
+                    <sf:SfTextInputLayout Grid.Column="3" Hint="Fat (g)">
+                        <Entry Text="{Binding TargetFat}" Keyboard="Numeric"/>
+                    </sf:SfTextInputLayout>
+                </Grid>
+                <Button Text="Save Daily Goals"
+                        Command="{Binding SaveGoalsCommand}"
+                        HeightRequest="42"/>
+            </VerticalStackLayout>
+        </Border>
+
+        <!-- 4 Macro Progress Bars -->
+        <VerticalStackLayout Spacing="12">
+            <!-- Calories -->
+            <VerticalStackLayout Spacing="5">
+                <Grid ColumnDefinitions="*,Auto">
+                    <HorizontalStackLayout Spacing="6" VerticalOptions="Center">
+                        <Label Text="Calories" Style="{StaticResource Body2Strong}"/>
+                        <Label Style="{StaticResource Caption1}"
+                               VerticalOptions="Center"
+                               TextColor="{StaticResource TextSecondaryDark}">
+                            <Label.FormattedText>
+                                <FormattedString>
+                                    <Span Text="{Binding ConsumedCalories}"/>
+                                    <Span Text=" / "/>
+                                    <Span Text="{Binding TargetCalories}"/>
+                                    <Span Text=" kcal"/>
+                                </FormattedString>
+                            </Label.FormattedText>
+                        </Label>
+                    </HorizontalStackLayout>
+                    <Border Grid.Column="1" Padding="8,2" StrokeShape="RoundRectangle 8" StrokeThickness="0"
+                            Background="{StaticResource CaloriesSoftDark}">
+                        <Label Text="{Binding CaloriesRemainingText}"
+                               FontFamily="OpenSansSemibold"
+                               FontSize="11"
+                               TextColor="{StaticResource CaloriesTextDark}"/>
+                    </Border>
+                </Grid>
+                <ProgressBar Progress="{Binding CaloriesProgress}" ProgressColor="{StaticResource CaloriesColor}"/>
+            </VerticalStackLayout>
+
+            <!-- Protein -->
+            <VerticalStackLayout Spacing="5">
+                <Grid ColumnDefinitions="*,Auto">
+                    <HorizontalStackLayout Spacing="6" VerticalOptions="Center">
+                        <Label Text="Protein" Style="{StaticResource Body2Strong}"/>
+                        <Label Style="{StaticResource Caption1}"
+                               VerticalOptions="Center"
+                               TextColor="{StaticResource TextSecondaryDark}">
+                            <Label.FormattedText>
+                                <FormattedString>
+                                    <Span Text="{Binding ConsumedProtein}"/>
+                                    <Span Text="g / "/>
+                                    <Span Text="{Binding TargetProtein}"/>
+                                    <Span Text="g"/>
+                                </FormattedString>
+                            </Label.FormattedText>
+                        </Label>
+                    </HorizontalStackLayout>
+                    <Border Grid.Column="1" Padding="8,2" StrokeShape="RoundRectangle 8" StrokeThickness="0"
+                            Background="{StaticResource ProteinSoftDark}">
+                        <Label Text="{Binding ProteinRemainingText}"
+                               FontFamily="OpenSansSemibold"
+                               FontSize="11"
+                               TextColor="{StaticResource ProteinTextDark}"/>
+                    </Border>
+                </Grid>
+                <ProgressBar Progress="{Binding ProteinProgress}" ProgressColor="{StaticResource ProteinColor}"/>
+            </VerticalStackLayout>
+
+            <!-- Carbs -->
+            <VerticalStackLayout Spacing="5">
+                <Grid ColumnDefinitions="*,Auto">
+                    <HorizontalStackLayout Spacing="6" VerticalOptions="Center">
+                        <Label Text="Carbs" Style="{StaticResource Body2Strong}"/>
+                        <Label Style="{StaticResource Caption1}"
+                               VerticalOptions="Center"
+                               TextColor="{StaticResource TextSecondaryDark}">
+                            <Label.FormattedText>
+                                <FormattedString>
+                                    <Span Text="{Binding ConsumedCarbs}"/>
+                                    <Span Text="g / "/>
+                                    <Span Text="{Binding TargetCarbs}"/>
+                                    <Span Text="g"/>
+                                </FormattedString>
+                            </Label.FormattedText>
+                        </Label>
+                    </HorizontalStackLayout>
+                    <Border Grid.Column="1" Padding="8,2" StrokeShape="RoundRectangle 8" StrokeThickness="0"
+                            Background="{StaticResource CarbsSoftDark}">
+                        <Label Text="{Binding CarbsRemainingText}"
+                               FontFamily="OpenSansSemibold"
+                               FontSize="11"
+                               TextColor="{StaticResource CarbsTextDark}"/>
+                    </Border>
+                </Grid>
+                <ProgressBar Progress="{Binding CarbsProgress}" ProgressColor="{StaticResource CarbsColor}"/>
+            </VerticalStackLayout>
+
+            <!-- Fat -->
+            <VerticalStackLayout Spacing="5">
+                <Grid ColumnDefinitions="*,Auto">
+                    <HorizontalStackLayout Spacing="6" VerticalOptions="Center">
+                        <Label Text="Fat" Style="{StaticResource Body2Strong}"/>
+                        <Label Style="{StaticResource Caption1}"
+                               VerticalOptions="Center"
+                               TextColor="{StaticResource TextSecondaryDark}">
+                            <Label.FormattedText>
+                                <FormattedString>
+                                    <Span Text="{Binding ConsumedFat}"/>
+                                    <Span Text="g / "/>
+                                    <Span Text="{Binding TargetFat}"/>
+                                    <Span Text="g"/>
+                                </FormattedString>
+                            </Label.FormattedText>
+                        </Label>
+                    </HorizontalStackLayout>
+                    <Border Grid.Column="1" Padding="8,2" StrokeShape="RoundRectangle 8" StrokeThickness="0"
+                            Background="{StaticResource FatSoftDark}">
+                        <Label Text="{Binding FatRemainingText}"
+                               FontFamily="OpenSansSemibold"
+                               FontSize="11"
+                               TextColor="{StaticResource FatTextDark}"/>
+                    </Border>
+                </Grid>
+                <ProgressBar Progress="{Binding FatProgress}" ProgressColor="{StaticResource FatColor}"/>
+            </VerticalStackLayout>
+        </VerticalStackLayout>
+
+        <!-- Empty Log Hint -->
+        <Border Style="{StaticResource SubtleSurfaceStyle}"
+                Padding="12,10"
+                IsVisible="{Binding HasTodayLogs, Converter={StaticResource InvertedBoolConverter}}">
+            <Label Text="No meals logged today yet. Tap '+ Log' on any saved recipe to count it toward your daily macros."
+                   Style="{StaticResource Caption1}"
+                   TextColor="{StaticResource TextSecondaryDark}"/>
+        </Border>
+
+        <!-- Today's Logged Meals -->
+        <VerticalStackLayout Spacing="8" IsVisible="{Binding HasTodayLogs}">
+            <BoxView HeightRequest="1"
+                     BackgroundColor="{StaticResource DarkBorder}"/>
+            <Label Text="Logged Today" Style="{StaticResource Caption1Strong}"
+                   TextColor="{StaticResource TextSecondaryDark}"/>
+
+            <VerticalStackLayout Spacing="6" BindableLayout.ItemsSource="{Binding TodayLogs}">
+                <BindableLayout.ItemTemplate>
+                    <DataTemplate x:DataType="models:DailyLogEntry">
+                        <Border Style="{StaticResource SubtleSurfaceStyle}" Padding="12,8">
+                            <Grid ColumnDefinitions="*,Auto" ColumnSpacing="8">
+                                <VerticalStackLayout Spacing="2" VerticalOptions="Center">
+                                    <HorizontalStackLayout Spacing="8">
+                                        <Label Text="{Binding RecipeName}" Style="{StaticResource Body2Strong}"/>
+                                        <Label Text="{Binding LoggedTime}" Style="{StaticResource Caption2}" VerticalOptions="Center"
+                                               TextColor="{StaticResource TextMutedDark}"/>
+                                    </HorizontalStackLayout>
+                                    <Label Text="{Binding MacroSummary}" Style="{StaticResource Caption2}"
+                                           TextColor="{StaticResource TextSecondaryDark}"/>
+                                </VerticalStackLayout>
+                                <Button Grid.Column="1"
+                                        Text="Ã—"
+                                        FontSize="18"
+                                        Padding="8,2"
+                                        MinimumHeightRequest="32"
+                                        MinimumWidthRequest="32"
+                                        Background="Transparent"
+                                        TextColor="{StaticResource TextMutedDark}"
+                                        Command="{Binding DeleteLogEntryCommand, Source={RelativeSource AncestorType={x:Type pageModels:MainPageModel}}, x:DataType=pageModels:MainPageModel}"
+                                        CommandParameter="{Binding .}"
+                                        VerticalOptions="Center"/>
+                            </Grid>
+                        </Border>
+                    </DataTemplate>
+                </BindableLayout.ItemTemplate>
+            </VerticalStackLayout>
+        </VerticalStackLayout>
+    </VerticalStackLayout>
+</Border>

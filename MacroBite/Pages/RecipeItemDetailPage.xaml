@@ -20,38 +20,47 @@
 
     <Grid>
         <ScrollView>
-            <VerticalStackLayout Spacing="14" Padding="{StaticResource LayoutPadding}">
-                <sf:SfTextInputLayout Hint="{Binding InputHint}">
-                    <Editor
-                        Text="{Binding Title}"
-                        AutoSize="TextChanges"
-                        MinimumHeightRequest="64"
-                        SemanticProperties.Description="Title" />
-                </sf:SfTextInputLayout>
+            <VerticalStackLayout Spacing="16" Padding="{StaticResource LayoutPadding}">
+                <Border Style="{StaticResource CardStyle}">
+                    <VerticalStackLayout Spacing="14">
+                        <sf:SfTextInputLayout Hint="{Binding InputHint}">
+                            <Editor
+                                Text="{Binding Title}"
+                                AutoSize="TextChanges"
+                                MinimumHeightRequest="72"
+                                SemanticProperties.Description="Title" />
+                        </sf:SfTextInputLayout>
 
-                <Border Style="{StaticResource CardStyle}" Padding="16,12">
-                    <Grid ColumnDefinitions="*,Auto" RowDefinitions="Auto,Auto" RowSpacing="10">
-                        <Label Text="Cooking Step (turn off for Ingredient)" VerticalOptions="Center"/>
-                        <Switch Grid.Column="1" IsToggled="{Binding IsStep}" VerticalOptions="Center"/>
+                        <Border Style="{StaticResource SubtleSurfaceStyle}" Padding="14,12">
+                            <Grid ColumnDefinitions="*,Auto" RowDefinitions="Auto,Auto" RowSpacing="12">
+                                <VerticalStackLayout VerticalOptions="Center" Spacing="1">
+                                    <Label Text="Cooking Step" Style="{StaticResource Body2Strong}"/>
+                                    <Label Text="Turn off to mark as an ingredient"
+                                           Style="{StaticResource Caption2}"
+                                           TextColor="{StaticResource TextMutedDark}"/>
+                                </VerticalStackLayout>
+                                <Switch Grid.Column="1" IsToggled="{Binding IsStep}" VerticalOptions="Center"/>
 
-                        <Label Grid.Row="1" Text="Checked off / Completed" VerticalOptions="Center"/>
-                        <CheckBox Grid.Row="1" Grid.Column="1" HorizontalOptions="End" IsChecked="{Binding IsCompleted}" VerticalOptions="Center"/>
-                    </Grid>
+                                <Label Grid.Row="1" Text="Checked off / Completed" Style="{StaticResource Body2Strong}" VerticalOptions="Center"/>
+                                <CheckBox Grid.Row="1" Grid.Column="1" HorizontalOptions="End" IsChecked="{Binding IsCompleted}" VerticalOptions="Center"/>
+                            </Grid>
+                        </Border>
+
+                        <sf:SfTextInputLayout
+                            IsVisible="{Binding IsExistingRecipe}"
+                            Hint="Recipe">
+                            <Picker
+                                ItemsSource="{Binding Recipes}"
+                                ItemDisplayBinding="{Binding Name, x:DataType=models:Recipe}"
+                                SelectedItem="{Binding Recipe}"
+                                SelectedIndex="{Binding SelectedRecipeIndex}"
+                                SemanticProperties.Description="Recipe" />
+                        </sf:SfTextInputLayout>
+                    </VerticalStackLayout>
                 </Border>
 
-                <sf:SfTextInputLayout
-                    IsVisible="{Binding IsExistingRecipe}"
-                    Hint="Recipe">
-                    <Picker
-                        ItemsSource="{Binding Recipes}"
-                        ItemDisplayBinding="{Binding Name, x:DataType=models:Recipe}"
-                        SelectedItem="{Binding Recipe}"
-                        SelectedIndex="{Binding SelectedRecipeIndex}"
-                        SemanticProperties.Description="Recipe" />
-                </sf:SfTextInputLayout>
-
                 <Button
-                    HeightRequest="{OnIdiom 48, Desktop=56}"
+                    HeightRequest="{OnIdiom 50, Desktop=54}"
                     Text="Save"
                     Command="{Binding SaveCommand}"/>
             </VerticalStackLayout>

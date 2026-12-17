@@ -7,130 +7,156 @@
              x:DataType="pageModels:ManageMetaPageModel"
              x:Class="MacroBite.Pages.ManageMetaPage"
              x:Name="MetaPage"
-             Title="Categories and Tags">
+             Title="Meals &amp; Dietary Tags">
 
     <ContentPage.Behaviors>
         <toolkit:EventToCommandBehavior
                 BindingContext="{Binding Path=BindingContext, Source={x:Reference MetaPage}, x:DataType=ContentPage}"
-                EventName="Appearing"                
+                EventName="Appearing"
                 Command="{Binding AppearingCommand}" />
     </ContentPage.Behaviors>
+
     <ContentPage.Resources>
         <Style x:Key="InvalidEntryStyle" TargetType="Entry">
-            <Setter Property="TextColor" Value="Red" />
+            <Setter Property="TextColor" Value="{StaticResource FavoriteColor}" />
         </Style>
 
-        <Style TargetType="Entry">
-            <Setter Property="TextColor" Value="{AppThemeBinding Light={StaticResource DarkOnLightBackground}, Dark={StaticResource LightOnDarkBackground}}" />
-            <Setter Property="BackgroundColor" Value="Transparent" />
-            <Setter Property="FontFamily" Value="OpenSansRegular"/>
-            <Setter Property="FontSize" Value="{OnIdiom 16,Desktop=24}" />
-            <Setter Property="PlaceholderColor" Value="{AppThemeBinding Light={StaticResource Gray200}, Dark={StaticResource Gray500}}" />
-            <Setter Property="MinimumHeightRequest" Value="44"/>
-            <Setter Property="MinimumWidthRequest" Value="44"/>
-            <Setter Property="VisualStateManager.VisualStateGroups">
-                <VisualStateGroupList>
-                    <VisualStateGroup x:Name="CommonStates">
-                        <VisualState x:Name="Normal" />
-                        <VisualState x:Name="Disabled">
-                            <VisualState.Setters>
-                                <Setter Property="TextColor" Value="{AppThemeBinding Light={StaticResource Gray300}, Dark={StaticResource Gray600}}" />
-                            </VisualState.Setters>
-                        </VisualState>
-                    </VisualStateGroup>
-                </VisualStateGroupList>
-            </Setter>
+        <Style x:Key="MetaEntryBorder" TargetType="Border">
+            <Setter Property="StrokeShape" Value="RoundRectangle 10"/>
+            <Setter Property="StrokeThickness" Value="1"/>
+            <Setter Property="Stroke" Value="{StaticResource DarkBorderStrong}"/>
+            <Setter Property="Background" Value="{StaticResource DarkSurfaceSubtle}"/>
+            <Setter Property="Padding" Value="10,0"/>
         </Style>
     </ContentPage.Resources>
 
     <ContentPage.ToolbarItems>
-        <ToolbarItem Text="Restore Sample Recipes" Command="{Binding ResetCommand}" />
+        <ToolbarItem Text="Clear All Data" Command="{Binding ClearAllDataCommand}" />
     </ContentPage.ToolbarItems>
 
     <ScrollView>
-        <VerticalStackLayout Spacing="{StaticResource LayoutSpacing}" Padding="{StaticResource LayoutPadding}">
-            <Label Text="Meal Categories" Style="{StaticResource Title2}"/>
-            <VerticalStackLayout Spacing="{StaticResource LayoutSpacing}"
-                BindableLayout.ItemsSource="{Binding Categories}">
-                <BindableLayout.ItemTemplate>
-                    <DataTemplate x:DataType="models:Category">
-                        <Grid ColumnSpacing="{StaticResource LayoutSpacing}" ColumnDefinitions="4*,3*,30,Auto">
-                            <Entry Text="{Binding Title}" Grid.Column="0" SemanticProperties.Description="Title" />
-                            <Entry Text="{Binding Color}" Grid.Column="1" x:Name="ColorEntry"
-                                SemanticProperties.Description="Color"
-                                SemanticProperties.Hint="Category color in HEX format">
-                                <Entry.Behaviors>
-                                    <toolkit:TextValidationBehavior 
-                                        InvalidStyle="{StaticResource InvalidEntryStyle}"
-                                        Flags="ValidateOnUnfocused"
-                                        RegexPattern="^#(?:[0-9a-fA-F]{3}){1,2}$" />
-                                </Entry.Behaviors>
-                            </Entry>
+        <VerticalStackLayout Spacing="16" Padding="{StaticResource LayoutPadding}">
 
-                            <BoxView HeightRequest="30" WidthRequest="30" VerticalOptions="Center" 
-                                Color="{Binding Text, Source={x:Reference ColorEntry}, x:DataType=Entry}" Grid.Column="2"
-                                SemanticProperties.HeadingLevel="None" />
+            <!-- Meal Categories Card -->
+            <Border Style="{StaticResource CardStyle}">
+                <VerticalStackLayout Spacing="12">
+                    <VerticalStackLayout Spacing="2">
+                        <Label Text="Meal Categories" Style="{StaticResource Title2}"/>
+                        <Label Text="Organize recipes by Breakfast, Lunch, Dinner, Snack, or custom meal types"
+                               Style="{StaticResource Caption2}"
+                               TextColor="{StaticResource TextMutedDark}"/>
+                    </VerticalStackLayout>
 
-                            <Button 
-                                ImageSource="{StaticResource IconDelete}"
-                                Background="Transparent"
-                                Command="{Binding DeleteCategoryCommand, Source={RelativeSource AncestorType={x:Type pageModels:ManageMetaPageModel}}, x:DataType=pageModels:ManageMetaPageModel}" CommandParameter="{Binding .}"
-                                Grid.Column="3"
-                                SemanticProperties.Description="Delete" />
-                        </Grid>
-                    </DataTemplate>
-                </BindableLayout.ItemTemplate>
-            </VerticalStackLayout>
+                    <VerticalStackLayout Spacing="10" BindableLayout.ItemsSource="{Binding Categories}">
+                        <BindableLayout.ItemTemplate>
+                            <DataTemplate x:DataType="models:Category">
+                                <Grid ColumnSpacing="8" ColumnDefinitions="4*,2.5*,32,Auto">
+                                    <Border Style="{StaticResource MetaEntryBorder}">
+                                        <Entry Text="{Binding Title}" FontSize="15" SemanticProperties.Description="Title" />
+                                    </Border>
 
-            <Grid ColumnSpacing="{StaticResource LayoutSpacing}" ColumnDefinitions="*,Auto" Margin="0,10">
-                <Button Text="Save" Command="{Binding SaveCategoriesCommand}"
-                    HeightRequest="{OnIdiom 44,Desktop=60}" Grid.Column="0" />
+                                    <Border Grid.Column="1" Style="{StaticResource MetaEntryBorder}">
+                                        <Entry Text="{Binding Color}" FontSize="14" x:Name="ColorEntry"
+                                               SemanticProperties.Description="Color"
+                                               SemanticProperties.Hint="Category color in HEX format">
+                                            <Entry.Behaviors>
+                                                <toolkit:TextValidationBehavior
+                                                    InvalidStyle="{StaticResource InvalidEntryStyle}"
+                                                    Flags="ValidateOnUnfocused"
+                                                    RegexPattern="^#(?:[0-9a-fA-F]{3}){1,2}$" />
+                                            </Entry.Behaviors>
+                                        </Entry>
+                                    </Border>
 
-                <Button ImageSource="{StaticResource IconAdd}"
-                    Command="{Binding AddCategoryCommand}" Grid.Column="1"
-                    SemanticProperties.Description="Add" />
-            </Grid>
+                                    <Border Grid.Column="2"
+                                            HeightRequest="30"
+                                            WidthRequest="30"
+                                            StrokeShape="RoundRectangle 8"
+                                            StrokeThickness="1"
+                                            Stroke="{StaticResource DarkBorder}"
+                                            VerticalOptions="Center"
+                                            Padding="0"
+                                            BackgroundColor="{Binding Text, Source={x:Reference ColorEntry}, x:DataType=Entry}"/>
 
-            <Label Text="Dietary Tags" Style="{StaticResource Title2}" />
-            <VerticalStackLayout Spacing="{StaticResource LayoutSpacing}"
-                BindableLayout.ItemsSource="{Binding Tags}">
-                <BindableLayout.ItemTemplate>
-                    <DataTemplate x:DataType="models:Tag">
-                        <Grid ColumnSpacing="{StaticResource LayoutSpacing}" ColumnDefinitions="4*,3*,30,Auto">
-                            <Entry Text="{Binding Title}" Grid.Column="0" SemanticProperties.Description="Title" />
-                            <Entry Text="{Binding Color}" Grid.Column="1" x:Name="ColorEntry"
-                                SemanticProperties.Description="Color"
-                                SemanticProperties.Hint="Tag color in HEX format">
-                                <Entry.Behaviors>
-                                    <toolkit:TextValidationBehavior 
-                                        InvalidStyle="{StaticResource InvalidEntryStyle}"
-                                        Flags="ValidateOnUnfocused"
-                                        RegexPattern="^#(?:[0-9a-fA-F]{3}){1,2}$" />
-                                </Entry.Behaviors>
-                            </Entry>
+                                    <Button Grid.Column="3"
+                                            ImageSource="{StaticResource IconDelete}"
+                                            Background="Transparent"
+                                            Padding="6"
+                                            Command="{Binding DeleteCategoryCommand, Source={RelativeSource AncestorType={x:Type pageModels:ManageMetaPageModel}}, x:DataType=pageModels:ManageMetaPageModel}"
+                                            CommandParameter="{Binding .}"
+                                            SemanticProperties.Description="Delete" />
+                                </Grid>
+                            </DataTemplate>
+                        </BindableLayout.ItemTemplate>
+                    </VerticalStackLayout>
 
-                            <BoxView HeightRequest="30" WidthRequest="30" VerticalOptions="Center" 
-                                Color="{Binding Text, Source={x:Reference ColorEntry}, x:DataType=Entry}" Grid.Column="2"
-                                SemanticProperties.HeadingLevel="None" />
-        
-                            <Button 
-                                ImageSource="{StaticResource IconDelete}"
-                                Background="Transparent"
-                                Command="{Binding DeleteTagCommand, Source={RelativeSource AncestorType={x:Type pageModels:ManageMetaPageModel}}, x:DataType=pageModels:ManageMetaPageModel}" CommandParameter="{Binding .}"
-                                Grid.Column="3"/>
-                        </Grid>
-                    </DataTemplate>
-                </BindableLayout.ItemTemplate>
-            </VerticalStackLayout>
+                    <Grid ColumnSpacing="10" ColumnDefinitions="*,Auto" Margin="0,6,0,0">
+                        <Button Text="Save Meal Categories" Command="{Binding SaveCategoriesCommand}" Grid.Column="0" />
+                        <Button ImageSource="{StaticResource IconAdd}" Command="{Binding AddCategoryCommand}" Grid.Column="1" SemanticProperties.Description="Add category" />
+                    </Grid>
+                </VerticalStackLayout>
+            </Border>
 
-            <Grid ColumnSpacing="{StaticResource LayoutSpacing}" ColumnDefinitions="*,Auto" Margin="0,10">
-                <Button Text="Save" Command="{Binding SaveTagsCommand}"
-                    HeightRequest="{OnIdiom 44,Desktop=60}" Grid.Column="0" />
+            <!-- Dietary Tags Card -->
+            <Border Style="{StaticResource CardStyle}">
+                <VerticalStackLayout Spacing="12">
+                    <VerticalStackLayout Spacing="2">
+                        <Label Text="Dietary Tags" Style="{StaticResource Title2}" />
+                        <Label Text="Color-coded tags for High Protein, Keto, Gluten-Free, Meal Prep, and more"
+                               Style="{StaticResource Caption2}"
+                               TextColor="{StaticResource TextMutedDark}"/>
+                    </VerticalStackLayout>
 
-                <Button ImageSource="{StaticResource IconAdd}"
-                    Command="{Binding AddTagCommand}" Grid.Column="1"
-                    SemanticProperties.Description="Add" />
-            </Grid>
+                    <VerticalStackLayout Spacing="10" BindableLayout.ItemsSource="{Binding Tags}">
+                        <BindableLayout.ItemTemplate>
+                            <DataTemplate x:DataType="models:Tag">
+                                <Grid ColumnSpacing="8" ColumnDefinitions="4*,2.5*,32,Auto">
+                                    <Border Style="{StaticResource MetaEntryBorder}">
+                                        <Entry Text="{Binding Title}" FontSize="15" SemanticProperties.Description="Title" />
+                                    </Border>
+
+                                    <Border Grid.Column="1" Style="{StaticResource MetaEntryBorder}">
+                                        <Entry Text="{Binding Color}" FontSize="14" x:Name="ColorEntry"
+                                               SemanticProperties.Description="Color"
+                                               SemanticProperties.Hint="Tag color in HEX format">
+                                            <Entry.Behaviors>
+                                                <toolkit:TextValidationBehavior
+                                                    InvalidStyle="{StaticResource InvalidEntryStyle}"
+                                                    Flags="ValidateOnUnfocused"
+                                                    RegexPattern="^#(?:[0-9a-fA-F]{3}){1,2}$" />
+                                            </Entry.Behaviors>
+                                        </Entry>
+                                    </Border>
+
+                                    <Border Grid.Column="2"
+                                            HeightRequest="30"
+                                            WidthRequest="30"
+                                            StrokeShape="RoundRectangle 8"
+                                            StrokeThickness="1"
+                                            Stroke="{StaticResource DarkBorder}"
+                                            VerticalOptions="Center"
+                                            Padding="0"
+                                            BackgroundColor="{Binding Text, Source={x:Reference ColorEntry}, x:DataType=Entry}"/>
+
+                                    <Button Grid.Column="3"
+                                            ImageSource="{StaticResource IconDelete}"
+                                            Background="Transparent"
+                                            Padding="6"
+                                            Command="{Binding DeleteTagCommand, Source={RelativeSource AncestorType={x:Type pageModels:ManageMetaPageModel}}, x:DataType=pageModels:ManageMetaPageModel}"
+                                            CommandParameter="{Binding .}"
+                                            SemanticProperties.Description="Delete" />
+                                </Grid>
+                            </DataTemplate>
+                        </BindableLayout.ItemTemplate>
+                    </VerticalStackLayout>
+
+                    <Grid ColumnSpacing="10" ColumnDefinitions="*,Auto" Margin="0,6,0,0">
+                        <Button Text="Save Dietary Tags" Command="{Binding SaveTagsCommand}" Grid.Column="0" />
+                        <Button ImageSource="{StaticResource IconAdd}" Command="{Binding AddTagCommand}" Grid.Column="1" SemanticProperties.Description="Add tag" />
+                    </Grid>
+                </VerticalStackLayout>
+            </Border>
+
         </VerticalStackLayout>
     </ScrollView>
 </ContentPage>

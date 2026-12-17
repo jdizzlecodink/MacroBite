@@ -36,7 +36,7 @@ namespace MacroBite
             builder.Services.AddSingleton<RecipeItemRepository>();
             builder.Services.AddSingleton<CategoryRepository>();
             builder.Services.AddSingleton<TagRepository>();
-            builder.Services.AddSingleton<SeedDataService>();
+            builder.Services.AddSingleton<DailyLogRepository>();
             builder.Services.AddSingleton<ModalErrorHandler>();
             builder.Services.AddSingleton<MainPageModel>();
             builder.Services.AddSingleton<RecipeListPageModel>();

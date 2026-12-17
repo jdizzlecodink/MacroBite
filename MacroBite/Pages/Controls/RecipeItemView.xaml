@@ -7,26 +7,28 @@
     xmlns:models="clr-namespace:MacroBite.Models"
     xmlns:shimmer="clr-namespace:Syncfusion.Maui.Toolkit.Shimmer;assembly=Syncfusion.Maui.Toolkit"
     x:Class="MacroBite.Pages.Controls.RecipeItemView"
-    StrokeShape="RoundRectangle 16"
+    StrokeShape="RoundRectangle 14"
+    Stroke="{StaticResource DarkBorder}"
+    StrokeThickness="1"
     Padding="0"
-    Background="{AppThemeBinding Light={StaticResource LightSecondaryBackground}, Dark={StaticResource DarkSecondaryBackground}}"
+    Background="{StaticResource DarkSecondaryBackground}"
     x:DataType="models:RecipeItem">
 
     <effectsView:SfEffectsView
         TouchDownEffects="Highlight"
-        HighlightBackground="{AppThemeBinding Light={StaticResource DarkOnLightBackground}, Dark={StaticResource LightOnDarkBackground}}">
+        HighlightBackground="{StaticResource PrimarySoftDark}">
         <shimmer:SfShimmer
             BackgroundColor="Transparent"
             VerticalOptions="Fill"
             IsActive="{Binding IsBusy, Source={RelativeSource AncestorType={x:Type pageModels:IRecipeItemPageModel}}, x:DataType=pageModels:IRecipeItemPageModel}">
             <shimmer:SfShimmer.CustomView>
-                <Grid ColumnDefinitions="Auto,*" Padding="{OnIdiom 14, Desktop=18}">
-                    <BoxView WidthRequest="24" HeightRequest="24" Margin="10,0" Style="{StaticResource ShimmerCustomViewStyle}"/>
-                    <BoxView Grid.Column="1" HeightRequest="24" Margin="10,0" Style="{StaticResource ShimmerCustomViewStyle}"/>
+                <Grid ColumnDefinitions="Auto,*" Padding="14">
+                    <BoxView WidthRequest="24" HeightRequest="24" Margin="8,0" Style="{StaticResource ShimmerCustomViewStyle}"/>
+                    <BoxView Grid.Column="1" HeightRequest="22" Margin="8,0" Style="{StaticResource ShimmerCustomViewStyle}"/>
                 </Grid>
             </shimmer:SfShimmer.CustomView>
             <shimmer:SfShimmer.Content>
-                <Grid ColumnDefinitions="Auto,*,Auto" ColumnSpacing="12" Padding="{OnIdiom 12, Desktop=16}">
+                <Grid ColumnDefinitions="Auto,*,Auto" ColumnSpacing="10" Padding="12,10">
                     <Grid.GestureRecognizers>
                         <TapGestureRecognizer
                             Command="{Binding NavigateToItemCommand, Source={RelativeSource AncestorType={x:Type pageModels:IRecipeItemPageModel}}, x:DataType=pageModels:IRecipeItemPageModel}"
@@ -41,18 +43,21 @@
 
                     <Label Grid.Column="1"
                            Text="{Binding Title}"
+                           Style="{StaticResource Body2}"
                            VerticalOptions="Center"
                            LineBreakMode="WordWrap"
                            AutomationProperties.IsInAccessibleTree="False" />
 
                     <Border Grid.Column="2"
-                            Padding="8,3"
+                            Padding="9,4"
                             StrokeShape="RoundRectangle 10"
+                            StrokeThickness="0"
                             VerticalOptions="Center"
-                            Background="{AppThemeBinding Light={StaticResource Secondary}, Dark={StaticResource Gray600}}">
+                            Background="{StaticResource PrimarySoftDark}">
                         <Label Text="{Binding KindLabel}"
+                               FontFamily="OpenSansSemibold"
                                FontSize="11"
-                               TextColor="{AppThemeBinding Light={StaticResource Tertiary}, Dark={StaticResource SecondaryDarkText}}"/>
+                               TextColor="{StaticResource PrimaryDark}"/>
                     </Border>
                 </Grid>
             </shimmer:SfShimmer.Content>

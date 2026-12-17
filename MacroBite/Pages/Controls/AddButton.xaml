@@ -1,13 +1,18 @@
 <?xml version="1.0" encoding="utf-8" ?>
 <Button xmlns="http://schemas.microsoft.com/dotnet/2021/maui"
-    xmlns:x="http://schemas.microsoft.com/winfx/2009/xaml"
-    x:Class="MacroBite.Pages.Controls.AddButton"
-    ImageSource="{StaticResource IconAdd}" 
-    BackgroundColor="{StaticResource Primary}" 
-    CornerRadius="30" 
-    HeightRequest="60" 
-    WidthRequest="60" 
-    VerticalOptions="End" 
-    HorizontalOptions="End"
-    Margin="30" 
-    SemanticProperties.Description="Add" />
+        xmlns:x="http://schemas.microsoft.com/winfx/2009/xaml"
+        x:Class="MacroBite.Pages.Controls.AddButton"
+        ImageSource="{StaticResource IconAdd}"
+        BackgroundColor="{StaticResource Primary}"
+        CornerRadius="28"
+        HeightRequest="56"
+        WidthRequest="56"
+        Padding="0"
+        VerticalOptions="End"
+        HorizontalOptions="End"
+        Margin="24"
+        SemanticProperties.Description="Add">
+    <Button.Shadow>
+        <Shadow Brush="#0D3B20" Offset="0,6" Radius="14" Opacity="0.35"/>
+    </Button.Shadow>
+</Button>

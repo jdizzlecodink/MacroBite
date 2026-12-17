@@ -10,15 +10,8 @@ namespace MacroBite.PageModels
         private bool _dataLoaded;
         private readonly RecipeRepository _recipeRepository;
         private readonly RecipeItemRepository _recipeItemRepository;
-        private readonly CategoryRepository _categoryRepository;
+        private readonly DailyLogRepository _dailyLogRepository;
         private readonly ModalErrorHandler _errorHandler;
-        private readonly SeedDataService _seedDataService;
-
-        [ObservableProperty]
-        private List<CategoryChartData> _categoryData = [];
-
-        [ObservableProperty]
-        private List<Brush> _categoryColors = [];
 
         [ObservableProperty]
         private List<RecipeItem> _mealPrepItems = [];
@@ -27,13 +20,70 @@ namespace MacroBite.PageModels
         private List<Recipe> _recipes = [];
 
         [ObservableProperty]
+        private List<DailyLogEntry> _todayLogs = [];
+
+        // Daily Macro Goals (user-customizable)
+        [ObservableProperty]
+        private int _targetCalories;
+
+        [ObservableProperty]
+        private int _targetProtein;
+
+        [ObservableProperty]
+        private int _targetCarbs;
+
+        [ObservableProperty]
+        private int _targetFat;
+
+        [ObservableProperty]
+        private bool _isEditingGoals;
+
+        // Today's Logged Totals
+        [ObservableProperty]
+        private int _consumedCalories;
+
+        [ObservableProperty]
+        private int _consumedProtein;
+
+        [ObservableProperty]
+        private int _consumedCarbs;
+
+        [ObservableProperty]
+        private int _consumedFat;
+
+        [ObservableProperty]
+        private double _caloriesProgress;
+
+        [ObservableProperty]
+        private double _proteinProgress;
+
+        [ObservableProperty]
+        private double _carbsProgress;
+
+        [ObservableProperty]
+        private double _fatProgress;
+
+        [ObservableProperty]
+        private string _caloriesRemainingText = string.Empty;
+
+        [ObservableProperty]
+        private string _proteinRemainingText = string.Empty;
+
+        [ObservableProperty]
+        private string _carbsRemainingText = string.Empty;
+
+        [ObservableProperty]
+        private string _fatRemainingText = string.Empty;
+
+        // Overview stats
+        [ObservableProperty]
         private int _totalRecipes;
 
         [ObservableProperty]
         private int _favoriteCount;
 
         [ObservableProperty]
-        private int _averageCalories;
+        private int _loggedMealsToday;
 
         [ObservableProperty]
         private int _averageProtein;
@@ -47,22 +97,69 @@ namespace MacroBite.PageModels
         [ObservableProperty]
         private string _today = DateTime.Now.ToString("dddd, MMM d");
 
+        public bool HasRecipes => Recipes.Count > 0;
+        public bool HasNoRecipes => Recipes.Count == 0;
+        public bool HasPrepItems => MealPrepItems.Count > 0;
+        public bool HasTodayLogs => TodayLogs.Count > 0;
+
         public bool HasCompletedItems
             => MealPrepItems?.Any(i => i.IsCompleted) ?? false;
 
+        public string EditGoalsButtonText => IsEditingGoals ? "Cancel" : "Edit Goals";
+
         public MainPageModel(
-            SeedDataService seedDataService,
             RecipeRepository recipeRepository,
             RecipeItemRepository recipeItemRepository,
-            CategoryRepository categoryRepository,
+            DailyLogRepository dailyLogRepository,
             ModalErrorHandler errorHandler)
         {
             _recipeRepository = recipeRepository;
             _recipeItemRepository = recipeItemRepository;
-            _categoryRepository = categoryRepository;
+            _dailyLogRepository = dailyLogRepository;
             _errorHandler = errorHandler;
-            _seedDataService = seedDataService;
+
+            LoadGoalsFromPreferences();
         }
+
+        partial void OnIsEditingGoalsChanged(bool value) =>
+            OnPropertyChanged(nameof(EditGoalsButtonText));
+
+        private void LoadGoalsFromPreferences()
+        {
+            TargetCalories = Preferences.Default.Get(Constants.TargetCaloriesKey, 2000);
+            TargetProtein = Preferences.Default.Get(Constants.TargetProteinKey, 150);
+            TargetCarbs = Preferences.Default.Get(Constants.TargetCarbsKey, 200);
+            TargetFat = Preferences.Default.Get(Constants.TargetFatKey, 65);
+        }
+
+        private void RecalculateDailyProgress()
+        {
+            ConsumedCalories = TodayLogs.Sum(l => l.Calories);
+            ConsumedProtein = TodayLogs.Sum(l => l.Protein);
+            ConsumedCarbs = TodayLogs.Sum(l => l.Carbs);
+            ConsumedFat = TodayLogs.Sum(l => l.Fat);
+            LoggedMealsToday = TodayLogs.Count;
+
+            int safeCal = Math.Max(1, TargetCalories);
+            int safePro = Math.Max(1, TargetProtein);
+            int safeCarb = Math.Max(1, TargetCarbs);
+            int safeFat = Math.Max(1, TargetFat);
+
+            CaloriesProgress = Math.Clamp((double)ConsumedCalories / safeCal, 0, 1);
+            ProteinProgress = Math.Clamp((double)ConsumedProtein / safePro, 0, 1);
+            CarbsProgress = Math.Clamp((double)ConsumedCarbs / safeCarb, 0, 1);
+            FatProgress = Math.Clamp((double)ConsumedFat / safeFat, 0, 1);
+
+            CaloriesRemainingText = FormatRemaining(TargetCalories - ConsumedCalories, "kcal");
+            ProteinRemainingText = FormatRemaining(TargetProtein - ConsumedProtein, "g");
+            CarbsRemainingText = FormatRemaining(TargetCarbs - ConsumedCarbs, "g");
+            FatRemainingText = FormatRemaining(TargetFat - ConsumedFat, "g");
+
+            OnPropertyChanged(nameof(HasTodayLogs));
+        }
+
+        private static string FormatRemaining(int diff, string unit) =>
+            diff >= 0 ? $"{diff} {unit} left" : $"{Math.Abs(diff)} {unit} over";
 
         private async Task LoadData()
         {
@@ -70,30 +167,19 @@ namespace MacroBite.PageModels
             {
                 IsBusy = true;
 
+                Today = DateTime.Now.ToString("dddd, MMM d");
+                LoadGoalsFromPreferences();
+
                 var recipes = await _recipeRepository.ListAsync();
                 Recipes = recipes;
 
                 TotalRecipes = recipes.Count;
                 FavoriteCount = recipes.Count(r => r.IsFavorite);
-                AverageCalories = recipes.Count > 0 ? (int)Math.Round(recipes.Average(r => r.Calories)) : 0;
                 AverageProtein = recipes.Count > 0 ? (int)Math.Round(recipes.Average(r => r.Protein)) : 0;
 
-                var chartData = new List<CategoryChartData>();
-                var chartColors = new List<Brush>();
-
-                var categories = await _categoryRepository.ListAsync();
-                foreach (var category in categories)
-                {
-                    int recipeCount = recipes.Count(r => r.CategoryID == category.ID);
-                    if (recipeCount > 0)
-                    {
-                        chartColors.Add(category.ColorBrush);
-                        chartData.Add(new(category.Title, recipeCount));
-                    }
-                }
-
-                CategoryData = chartData;
-                CategoryColors = chartColors;
+                var todayKey = DateTime.Today.ToString("yyyy-MM-dd");
+                TodayLogs = await _dailyLogRepository.ListByDateAsync(todayKey);
+                RecalculateDailyProgress();
 
                 var allItems = await _recipeItemRepository.ListAsync();
                 MealPrepItems = allItems.Where(i => !i.IsStep).Take(12).ToList();
@@ -101,21 +187,76 @@ namespace MacroBite.PageModels
             finally
             {
                 IsBusy = false;
+                OnPropertyChanged(nameof(HasRecipes));
+                OnPropertyChanged(nameof(HasNoRecipes));
+                OnPropertyChanged(nameof(HasPrepItems));
                 OnPropertyChanged(nameof(HasCompletedItems));
             }
         }
 
-        private async Task InitData(SeedDataService seedDataService)
+        [RelayCommand]
+        private void ToggleEditGoals()
         {
-            bool isSeeded = Preferences.Default.ContainsKey(Constants.SeededPreferenceKey);
+            if (IsEditingGoals)
+                LoadGoalsFromPreferences();
 
-            if (!isSeeded)
+            IsEditingGoals = !IsEditingGoals;
+        }
+
+        [RelayCommand]
+        private async Task SaveGoals()
+        {
+            TargetCalories = Math.Max(500, TargetCalories);
+            TargetProtein = Math.Max(10, TargetProtein);
+            TargetCarbs = Math.Max(0, TargetCarbs);
+            TargetFat = Math.Max(10, TargetFat);
+
+            Preferences.Default.Set(Constants.TargetCaloriesKey, TargetCalories);
+            Preferences.Default.Set(Constants.TargetProteinKey, TargetProtein);
+            Preferences.Default.Set(Constants.TargetCarbsKey, TargetCarbs);
+            Preferences.Default.Set(Constants.TargetFatKey, TargetFat);
+
+            IsEditingGoals = false;
+            RecalculateDailyProgress();
+            await AppShell.DisplayToastAsync("Daily macro goals updated!");
+        }
+
+        [RelayCommand]
+        private async Task LogRecipeToday(Recipe recipe)
+        {
+            var entry = new DailyLogEntry
             {
-                await seedDataService.LoadSeedDataAsync();
-            }
+                DateKey = DateTime.Today.ToString("yyyy-MM-dd"),
+                RecipeID = recipe.ID,
+                RecipeName = recipe.Name,
+                Calories = recipe.Calories,
+                Protein = recipe.Protein,
+                Carbs = recipe.Carbs,
+                Fat = recipe.Fat,
+                LoggedTime = DateTime.Now.ToString("h:mm tt")
+            };
 
-            Preferences.Default.Set(Constants.SeededPreferenceKey, true);
-            await Refresh();
+            await _dailyLogRepository.AddAsync(entry);
+            TodayLogs = await _dailyLogRepository.ListByDateAsync(entry.DateKey);
+            RecalculateDailyProgress();
+            await AppShell.DisplayToastAsync($"Logged {recipe.Name} to today's macros!");
+        }
+
+        [RelayCommand]
+        private async Task DeleteLogEntry(DailyLogEntry entry)
+        {
+            await _dailyLogRepository.DeleteAsync(entry.ID);
+            TodayLogs = await _dailyLogRepository.ListByDateAsync(DateTime.Today.ToString("yyyy-MM-dd"));
+            RecalculateDailyProgress();
+        }
+
+        [RelayCommand]
+        private async Task ClearTodayLogs()
+        {
+            await _dailyLogRepository.ClearDateAsync(DateTime.Today.ToString("yyyy-MM-dd"));
+            TodayLogs = [];
+            RecalculateDailyProgress();
+            await AppShell.DisplayToastAsync("Today's macro log cleared");
         }
 
         [RelayCommand]
@@ -149,7 +290,6 @@ namespace MacroBite.PageModels
         {
             if (!_dataLoaded)
             {
-                await InitData(_seedDataService);
                 _dataLoaded = true;
                 await Refresh();
             }

@@ -1,8 +1,8 @@
 namespace MacroBite.Pages.Controls
 {
-    public partial class CategoryChart
+    public partial class DailyMacroTrackerView
     {
-        public CategoryChart()
+        public DailyMacroTrackerView()
         {
             InitializeComponent();
         }

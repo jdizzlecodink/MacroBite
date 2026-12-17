@@ -11,6 +11,7 @@ namespace MacroBite.PageModels
         private readonly RecipeRepository _recipeRepository;
         private readonly CategoryRepository _categoryRepository;
         private readonly TagRepository _tagRepository;
+        private readonly DailyLogRepository _dailyLogRepository;
         private readonly ModalErrorHandler _errorHandler;
 
         private List<Recipe> _allRecipes = [];
@@ -36,18 +37,23 @@ namespace MacroBite.PageModels
         [ObservableProperty]
         private bool _hasActiveFilters;
 
+        public bool HasNoRecipes => Recipes.Count == 0;
+        public bool HasTags => AllTags.Count > 0;
+
         public string ResultsSummary =>
-            Recipes.Count == 1 ? "1 recipe found" : $"{Recipes.Count} recipes found";
+            Recipes.Count == 1 ? "1 recipe" : $"{Recipes.Count} recipes";
 
         public RecipeListPageModel(
             RecipeRepository recipeRepository,
             CategoryRepository categoryRepository,
             TagRepository tagRepository,
+            DailyLogRepository dailyLogRepository,
             ModalErrorHandler errorHandler)
         {
             _recipeRepository = recipeRepository;
             _categoryRepository = categoryRepository;
             _tagRepository = tagRepository;
+            _dailyLogRepository = dailyLogRepository;
             _errorHandler = errorHandler;
         }
 
@@ -65,12 +71,12 @@ namespace MacroBite.PageModels
                 var dbCategories = await _categoryRepository.ListAsync();
                 var categoryList = new List<Category>
                 {
-                    new() { ID = 0, Title = "All Meals", Color = "#2E7D32" }
+                    new() { ID = 0, Title = "All Meals", Color = "#1B7A43" }
                 };
                 categoryList.AddRange(dbCategories);
                 Categories = categoryList;
 
-                if (SelectedCategory is null)
+                if (SelectedCategory is null || !categoryList.Any(c => c.ID == SelectedCategory.ID))
                     SelectedCategory = categoryList[0];
 
                 var previouslySelectedTagIds = AllTags.Where(t => t.IsSelected).Select(t => t.ID).ToHashSet();
@@ -80,6 +86,7 @@ namespace MacroBite.PageModels
                     tag.IsSelected = previouslySelectedTagIds.Contains(tag.ID);
                 }
                 AllTags = tags;
+                OnPropertyChanged(nameof(HasTags));
 
                 ApplyFilters();
             }
@@ -127,6 +134,7 @@ namespace MacroBite.PageModels
 
             Recipes = query.ToList();
             OnPropertyChanged(nameof(ResultsSummary));
+            OnPropertyChanged(nameof(HasNoRecipes));
         }
 
         [RelayCommand]
@@ -165,6 +173,25 @@ namespace MacroBite.PageModels
             await _recipeRepository.ToggleFavoriteAsync(recipe.ID, recipe.IsFavorite);
             ApplyFilters();
             await AppShell.DisplayToastAsync(recipe.IsFavorite ? "Added to favorites" : "Removed from favorites");
+        }
+
+        [RelayCommand]
+        private async Task LogRecipeToday(Recipe recipe)
+        {
+            var entry = new DailyLogEntry
+            {
+                DateKey = DateTime.Today.ToString("yyyy-MM-dd"),
+                RecipeID = recipe.ID,
+                RecipeName = recipe.Name,
+                Calories = recipe.Calories,
+                Protein = recipe.Protein,
+                Carbs = recipe.Carbs,
+                Fat = recipe.Fat,
+                LoggedTime = DateTime.Now.ToString("h:mm tt")
+            };
+
+            await _dailyLogRepository.AddAsync(entry);
+            await AppShell.DisplayToastAsync($"Logged {recipe.Name} to today's macros!");
         }
 
         [RelayCommand]

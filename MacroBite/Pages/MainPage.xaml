@@ -1,15 +1,16 @@
-﻿<?xml version="1.0" encoding="utf-8" ?>
+<?xml version="1.0" encoding="utf-8" ?>
 <ContentPage xmlns="http://schemas.microsoft.com/dotnet/2021/maui"
              xmlns:x="http://schemas.microsoft.com/winfx/2009/xaml"
              xmlns:pageModels="clr-namespace:MacroBite.PageModels"
              xmlns:models="clr-namespace:MacroBite.Models"
              xmlns:controls="clr-namespace:MacroBite.Pages.Controls"
+             xmlns:fonts="clr-namespace:Fonts"
              xmlns:pullToRefresh="clr-namespace:Syncfusion.Maui.Toolkit.PullToRefresh;assembly=Syncfusion.Maui.Toolkit"
              xmlns:toolkit="http://schemas.microsoft.com/dotnet/2022/maui/toolkit"
              x:Class="MacroBite.Pages.MainPage"
              x:DataType="pageModels:MainPageModel"
              x:Name="OverviewPage"
-             Title="MacroBite">
+             Title="Dashboard">
 
     <ContentPage.Behaviors>
         <toolkit:EventToCommandBehavior
@@ -40,60 +41,165 @@
                 <ScrollView>
                     <VerticalStackLayout Spacing="{StaticResource LayoutSpacing}" Padding="{StaticResource LayoutPadding}">
 
-                        <!-- Welcome & Date -->
-                        <VerticalStackLayout Spacing="2">
-                            <Label Text="{Binding Today}" Style="{StaticResource Caption1}" TextColor="{StaticResource Gray400}"/>
-                            <Label Text="Healthy Macro Recipes" Style="{StaticResource Title1}"/>
-                        </VerticalStackLayout>
+                        <!-- Hero Brand Banner -->
+                        <Border Style="{StaticResource HeroCardStyle}">
+                            <Border.Background>
+                                <LinearGradientBrush StartPoint="0,0" EndPoint="1,1">
+                                    <GradientStop Color="{StaticResource HeroGradientStart}" Offset="0.0"/>
+                                    <GradientStop Color="{StaticResource HeroGradientEnd}" Offset="1.0"/>
+                                </LinearGradientBrush>
+                            </Border.Background>
+                            <Grid ColumnDefinitions="*,Auto" ColumnSpacing="14">
+                                <VerticalStackLayout Spacing="6" VerticalOptions="Center">
+                                    <Border HorizontalOptions="Start"
+                                            Padding="10,4"
+                                            StrokeShape="RoundRectangle 12"
+                                            StrokeThickness="0"
+                                            Background="#26FFFFFF">
+                                        <Label Text="{Binding Today}"
+                                               FontFamily="OpenSansSemibold"
+                                               FontSize="12"
+                                               TextColor="#E2F8E8"/>
+                                    </Border>
+                                    <Label Text="Cook Smart, Hit Your Macros"
+                                           FontFamily="OpenSansSemibold"
+                                           FontSize="{OnIdiom 22, Desktop=26}"
+                                           TextColor="White"/>
+                                    <Label Text="Create, track, and share healthy macro-friendly recipes."
+                                           FontSize="13"
+                                           TextColor="#D2EFE0"/>
+                                </VerticalStackLayout>
 
-                        <!-- Macro Overview Stats -->
+                                <Button Grid.Column="1"
+                                        Text="+ New Recipe"
+                                        Command="{Binding AddRecipeCommand}"
+                                        BackgroundColor="White"
+                                        TextColor="{StaticResource Tertiary}"
+                                        FontFamily="OpenSansSemibold"
+                                        FontSize="14"
+                                        CornerRadius="14"
+                                        Padding="16,10"
+                                        VerticalOptions="Center"/>
+                            </Grid>
+                        </Border>
+
+                        <!-- Personal Daily Macro Goals & Intake Tracker -->
+                        <controls:DailyMacroTrackerView />
+
+                        <!-- Quick Library Stats -->
                         <Grid ColumnDefinitions="*,*,*,*" ColumnSpacing="10">
-                            <Border Style="{StaticResource CardStyle}" Padding="12">
-                                <VerticalStackLayout HorizontalOptions="Center" Spacing="2">
-                                    <Label Text="{Binding TotalRecipes}" Style="{StaticResource Title2}" HorizontalTextAlignment="Center" TextColor="{StaticResource Primary}"/>
-                                    <Label Text="Recipes" Style="{StaticResource Caption2}" HorizontalTextAlignment="Center" TextColor="{StaticResource Gray400}"/>
+                            <Border Style="{StaticResource CardStyle}" Padding="12,14">
+                                <VerticalStackLayout HorizontalOptions="Center" Spacing="6">
+                                    <Border Padding="7" StrokeShape="RoundRectangle 10" StrokeThickness="0" HorizontalOptions="Center"
+                                            Background="{StaticResource PrimarySoftDark}">
+                                        <Label Text="{x:Static fonts:FluentUI.bowl_salad_24_regular}"
+                                               FontFamily="{x:Static fonts:FluentUI.FontFamily}"
+                                               FontSize="18"
+                                               TextColor="{StaticResource PrimaryDark}"/>
+                                    </Border>
+                                    <Label Text="{Binding TotalRecipes}" Style="{StaticResource Title2}" HorizontalTextAlignment="Center"/>
+                                    <Label Text="Recipes" Style="{StaticResource Caption2}" HorizontalTextAlignment="Center"
+                                           TextColor="{StaticResource TextSecondaryDark}"/>
                                 </VerticalStackLayout>
                             </Border>
-                            <Border Grid.Column="1" Style="{StaticResource CardStyle}" Padding="12">
-                                <VerticalStackLayout HorizontalOptions="Center" Spacing="2">
-                                    <Label Text="{Binding FavoriteCount}" Style="{StaticResource Title2}" HorizontalTextAlignment="Center" TextColor="{StaticResource FavoriteColor}"/>
-                                    <Label Text="Favorites" Style="{StaticResource Caption2}" HorizontalTextAlignment="Center" TextColor="{StaticResource Gray400}"/>
+
+                            <Border Grid.Column="1" Style="{StaticResource CardStyle}" Padding="12,14">
+                                <VerticalStackLayout HorizontalOptions="Center" Spacing="6">
+                                    <Border Padding="7" StrokeShape="RoundRectangle 10" StrokeThickness="0" HorizontalOptions="Center"
+                                            Background="{StaticResource FavoriteSoftDark}">
+                                        <Label Text="{x:Static fonts:FluentUI.heart_24_regular}"
+                                               FontFamily="{x:Static fonts:FluentUI.FontFamily}"
+                                               FontSize="18"
+                                               TextColor="{StaticResource FavoriteColor}"/>
+                                    </Border>
+                                    <Label Text="{Binding FavoriteCount}" Style="{StaticResource Title2}" HorizontalTextAlignment="Center"/>
+                                    <Label Text="Favorites" Style="{StaticResource Caption2}" HorizontalTextAlignment="Center"
+                                           TextColor="{StaticResource TextSecondaryDark}"/>
                                 </VerticalStackLayout>
                             </Border>
-                            <Border Grid.Column="2" Style="{StaticResource CardStyle}" Padding="12">
-                                <VerticalStackLayout HorizontalOptions="Center" Spacing="2">
-                                    <Label Text="{Binding AverageCalories}" Style="{StaticResource Title2}" HorizontalTextAlignment="Center" TextColor="{StaticResource CaloriesColor}"/>
-                                    <Label Text="Avg kcal" Style="{StaticResource Caption2}" HorizontalTextAlignment="Center" TextColor="{StaticResource Gray400}"/>
+
+                            <Border Grid.Column="2" Style="{StaticResource CardStyle}" Padding="12,14">
+                                <VerticalStackLayout HorizontalOptions="Center" Spacing="6">
+                                    <Border Padding="7" StrokeShape="RoundRectangle 10" StrokeThickness="0" HorizontalOptions="Center"
+                                            Background="{StaticResource CaloriesSoftDark}">
+                                        <Label Text="{x:Static fonts:FluentUI.fire_24_regular}"
+                                               FontFamily="{x:Static fonts:FluentUI.FontFamily}"
+                                               FontSize="18"
+                                               TextColor="{StaticResource CaloriesTextDark}"/>
+                                    </Border>
+                                    <Label Text="{Binding LoggedMealsToday}" Style="{StaticResource Title2}" HorizontalTextAlignment="Center"/>
+                                    <Label Text="Logged Today" Style="{StaticResource Caption2}" HorizontalTextAlignment="Center"
+                                           TextColor="{StaticResource TextSecondaryDark}"/>
                                 </VerticalStackLayout>
                             </Border>
-                            <Border Grid.Column="3" Style="{StaticResource CardStyle}" Padding="12">
-                                <VerticalStackLayout HorizontalOptions="Center" Spacing="2">
-                                    <Label Text="{Binding AverageProtein, StringFormat='{0}g'}" Style="{StaticResource Title2}" HorizontalTextAlignment="Center" TextColor="{StaticResource ProteinColor}"/>
-                                    <Label Text="Avg Protein" Style="{StaticResource Caption2}" HorizontalTextAlignment="Center" TextColor="{StaticResource Gray400}"/>
+
+                            <Border Grid.Column="3" Style="{StaticResource CardStyle}" Padding="12,14">
+                                <VerticalStackLayout HorizontalOptions="Center" Spacing="6">
+                                    <Border Padding="7" StrokeShape="RoundRectangle 10" StrokeThickness="0" HorizontalOptions="Center"
+                                            Background="{StaticResource ProteinSoftDark}">
+                                        <Label Text="{x:Static fonts:FluentUI.flash_24_regular}"
+                                               FontFamily="{x:Static fonts:FluentUI.FontFamily}"
+                                               FontSize="18"
+                                               TextColor="{StaticResource ProteinTextDark}"/>
+                                    </Border>
+                                    <Label Text="{Binding AverageProtein, StringFormat='{0}g'}" Style="{StaticResource Title2}" HorizontalTextAlignment="Center"/>
+                                    <Label Text="Avg Protein" Style="{StaticResource Caption2}" HorizontalTextAlignment="Center"
+                                           TextColor="{StaticResource TextSecondaryDark}"/>
                                 </VerticalStackLayout>
                             </Border>
                         </Grid>
 
-                        <controls:CategoryChart />
-
-                        <!-- Featured Healthy Recipes -->
+                        <!-- Your Recipes Section -->
                         <Grid ColumnDefinitions="*,Auto" Margin="0,4,0,0">
-                            <Label Text="Featured Healthy Recipes" Style="{StaticResource Title2}" VerticalOptions="Center"/>
+                            <VerticalStackLayout Spacing="1">
+                                <Label Text="Your Healthy Recipes" Style="{StaticResource Title2}"/>
+                                <Label Text="Tap a recipe to view details, share, or log toward today's macros"
+                                       Style="{StaticResource Caption2}"
+                                       TextColor="{StaticResource TextMutedDark}"/>
+                            </VerticalStackLayout>
                             <Button Grid.Column="1"
                                     Text="See All"
-                                    Background="Transparent"
-                                    TextColor="{StaticResource Primary}"
+                                    IsVisible="{Binding HasRecipes}"
+                                    Style="{StaticResource SecondaryButton}"
                                     Command="{Binding BrowseAllRecipesCommand}"
-                                    Padding="8,4"/>
+                                    VerticalOptions="Center"/>
                         </Grid>
 
-                        <ScrollView Orientation="Horizontal" Margin="-15,0">
+                        <!-- Empty State when no recipes exist -->
+                        <Border Style="{StaticResource CardStyle}"
+                                IsVisible="{Binding HasNoRecipes}"
+                                Padding="24,28">
+                            <VerticalStackLayout Spacing="10" HorizontalOptions="Center">
+                                <Border Padding="14"
+                                        StrokeShape="RoundRectangle 18"
+                                        StrokeThickness="0"
+                                        HorizontalOptions="Center"
+                                        Background="{StaticResource PrimarySoftDark}">
+                                    <Label Text="{x:Static fonts:FluentUI.bowl_salad_24_regular}"
+                                           FontFamily="{x:Static fonts:FluentUI.FontFamily}"
+                                           FontSize="32"
+                                           TextColor="{StaticResource PrimaryDark}"/>
+                                </Border>
+                                <Label Text="No recipes yet" Style="{StaticResource Title3}" HorizontalTextAlignment="Center"/>
+                                <Label Text="Add your first healthy, macro-friendly recipe to start building your personal cookbook and tracking daily nutrition."
+                                       Style="{StaticResource Body2}"
+                                       HorizontalTextAlignment="Center"
+                                       TextColor="{StaticResource TextSecondaryDark}"/>
+                                <Button Text="Create Your First Recipe"
+                                        Command="{Binding AddRecipeCommand}"
+                                        HorizontalOptions="Center"
+                                        Margin="0,6,0,0"/>
+                            </VerticalStackLayout>
+                        </Border>
+
+                        <!-- Recipes Carousel -->
+                        <ScrollView Orientation="Horizontal" Margin="-16,0" IsVisible="{Binding HasRecipes}">
                             <HorizontalStackLayout
-                                Spacing="15" Padding="15,4"
+                                Spacing="14" Padding="16,4,16,12"
                                 BindableLayout.ItemsSource="{Binding Recipes}">
                                 <BindableLayout.ItemTemplate>
                                     <DataTemplate x:DataType="models:Recipe">
-                                        <controls:RecipeCardView WidthRequest="275">
+                                        <controls:RecipeCardView WidthRequest="310">
                                             <controls:RecipeCardView.GestureRecognizers>
                                                 <TapGestureRecognizer Command="{Binding NavigateToRecipeCommand, Source={RelativeSource AncestorType={x:Type pageModels:MainPageModel}}, x:DataType=pageModels:MainPageModel}" CommandParameter="{Binding .}"/>
                                             </controls:RecipeCardView.GestureRecognizers>
@@ -103,28 +209,34 @@
                             </HorizontalStackLayout>
                         </ScrollView>
 
-                        <!-- Grocery & Prep Checklist -->
-                        <Grid HeightRequest="44" Margin="0,8,0,0">
-                            <Label Text="Grocery &amp; Prep Checklist" Style="{StaticResource Title2}" VerticalOptions="Center"/>
-                            <ImageButton
-                                Source="{StaticResource IconClean}"
-                                HorizontalOptions="End"
-                                VerticalOptions="Center"
-                                Aspect="Center"
-                                HeightRequest="44"
-                                WidthRequest="44"
-                                IsVisible="{Binding HasCompletedItems}"
-                                Command="{Binding CleanCompletedItemsCommand}"
-                                SemanticProperties.Description="Reset checked ingredients" />
-                        </Grid>
+                        <!-- Grocery & Prep Checklist (shown when recipes have ingredients) -->
+                        <VerticalStackLayout Spacing="10" IsVisible="{Binding HasPrepItems}" Margin="0,4,0,0">
+                            <Grid ColumnDefinitions="*,Auto">
+                                <VerticalStackLayout Spacing="1">
+                                    <Label Text="Grocery &amp; Prep Checklist" Style="{StaticResource Title2}"/>
+                                    <Label Text="Check off ingredients as you shop or meal prep"
+                                           Style="{StaticResource Caption2}"
+                                           TextColor="{StaticResource TextMutedDark}"/>
+                                </VerticalStackLayout>
+                                <ImageButton Grid.Column="1"
+                                             Source="{StaticResource IconClean}"
+                                             VerticalOptions="Center"
+                                             Aspect="Center"
+                                             HeightRequest="40"
+                                             WidthRequest="40"
+                                             IsVisible="{Binding HasCompletedItems}"
+                                             Command="{Binding CleanCompletedItemsCommand}"
+                                             SemanticProperties.Description="Reset checked ingredients" />
+                            </Grid>
 
-                        <VerticalStackLayout Spacing="10"
-                            BindableLayout.ItemsSource="{Binding MealPrepItems}">
-                            <BindableLayout.ItemTemplate>
-                                <DataTemplate>
-                                    <controls:RecipeItemView ItemCompletedCommand="{Binding ItemCompletedCommand, Source={RelativeSource AncestorType={x:Type pageModels:MainPageModel}}, x:DataType=pageModels:MainPageModel}" />
-                                </DataTemplate>
-                            </BindableLayout.ItemTemplate>
+                            <VerticalStackLayout Spacing="10"
+                                BindableLayout.ItemsSource="{Binding MealPrepItems}">
+                                <BindableLayout.ItemTemplate>
+                                    <DataTemplate>
+                                        <controls:RecipeItemView ItemCompletedCommand="{Binding ItemCompletedCommand, Source={RelativeSource AncestorType={x:Type pageModels:MainPageModel}}, x:DataType=pageModels:MainPageModel}" />
+                                    </DataTemplate>
+                                </BindableLayout.ItemTemplate>
+                            </VerticalStackLayout>
                         </VerticalStackLayout>
 
                         <BoxView HeightRequest="80" BackgroundColor="Transparent"/>

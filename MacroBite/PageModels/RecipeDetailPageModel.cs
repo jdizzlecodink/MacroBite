@@ -12,6 +12,7 @@ namespace MacroBite.PageModels
         private readonly RecipeItemRepository _recipeItemRepository;
         private readonly CategoryRepository _categoryRepository;
         private readonly TagRepository _tagRepository;
+        private readonly DailyLogRepository _dailyLogRepository;
         private readonly ModalErrorHandler _errorHandler;
 
         [ObservableProperty]
@@ -71,9 +72,9 @@ namespace MacroBite.PageModels
         [ObservableProperty]
         private List<Brush> _macroChartColors =
         [
-            new SolidColorBrush(Color.FromArgb("#1E88E5")),
-            new SolidColorBrush(Color.FromArgb("#F9A825")),
-            new SolidColorBrush(Color.FromArgb("#E53935"))
+            new SolidColorBrush(Color.FromArgb("#2563EB")),
+            new SolidColorBrush(Color.FromArgb("#D97706")),
+            new SolidColorBrush(Color.FromArgb("#DB2777"))
         ];
 
         [ObservableProperty]
@@ -109,12 +110,14 @@ namespace MacroBite.PageModels
             RecipeItemRepository recipeItemRepository,
             CategoryRepository categoryRepository,
             TagRepository tagRepository,
+            DailyLogRepository dailyLogRepository,
             ModalErrorHandler errorHandler)
         {
             _recipeRepository = recipeRepository;
             _recipeItemRepository = recipeItemRepository;
             _categoryRepository = categoryRepository;
             _tagRepository = tagRepository;
+            _dailyLogRepository = dailyLogRepository;
             _errorHandler = errorHandler;
             _icon = _icons.First();
             UpdateMacroChart();
@@ -277,6 +280,26 @@ namespace MacroBite.PageModels
         private void AutoCalculateCalories()
         {
             Calories = (Math.Max(0, Protein) * 4) + (Math.Max(0, Carbs) * 4) + (Math.Max(0, Fat) * 9);
+        }
+
+        [RelayCommand]
+        private async Task LogToday()
+        {
+            int cals = Calories > 0 ? Calories : (Math.Max(0, Protein) * 4) + (Math.Max(0, Carbs) * 4) + (Math.Max(0, Fat) * 9);
+            var entry = new DailyLogEntry
+            {
+                DateKey = DateTime.Today.ToString("yyyy-MM-dd"),
+                RecipeID = _recipe?.ID ?? 0,
+                RecipeName = string.IsNullOrWhiteSpace(Name) ? "Custom Meal" : Name.Trim(),
+                Calories = cals,
+                Protein = Math.Max(0, Protein),
+                Carbs = Math.Max(0, Carbs),
+                Fat = Math.Max(0, Fat),
+                LoggedTime = DateTime.Now.ToString("h:mm tt")
+            };
+
+            await _dailyLogRepository.AddAsync(entry);
+            await AppShell.DisplayToastAsync($"Logged {entry.RecipeName} to today's macros!");
         }
 
         [RelayCommand]

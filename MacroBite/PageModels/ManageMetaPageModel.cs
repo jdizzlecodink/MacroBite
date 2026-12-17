@@ -3,7 +3,6 @@ using CommunityToolkit.Mvvm.ComponentModel;
 using CommunityToolkit.Mvvm.Input;
 using MacroBite.Data;
 using MacroBite.Models;
-using MacroBite.Services;
 
 namespace MacroBite.PageModels
 {
@@ -11,7 +10,9 @@ namespace MacroBite.PageModels
     {
         private readonly CategoryRepository _categoryRepository;
         private readonly TagRepository _tagRepository;
-        private readonly SeedDataService _seedDataService;
+        private readonly RecipeRepository _recipeRepository;
+        private readonly RecipeItemRepository _recipeItemRepository;
+        private readonly DailyLogRepository _dailyLogRepository;
 
         [ObservableProperty]
         private ObservableCollection<Category> _categories = [];
@@ -22,11 +23,15 @@ namespace MacroBite.PageModels
         public ManageMetaPageModel(
             CategoryRepository categoryRepository,
             TagRepository tagRepository,
-            SeedDataService seedDataService)
+            RecipeRepository recipeRepository,
+            RecipeItemRepository recipeItemRepository,
+            DailyLogRepository dailyLogRepository)
         {
             _categoryRepository = categoryRepository;
             _tagRepository = tagRepository;
-            _seedDataService = seedDataService;
+            _recipeRepository = recipeRepository;
+            _recipeItemRepository = recipeItemRepository;
+            _dailyLogRepository = dailyLogRepository;
         }
 
         private async Task LoadData()
@@ -63,7 +68,7 @@ namespace MacroBite.PageModels
         [RelayCommand]
         private async Task AddCategory()
         {
-            var category = new Category { Title = "New Meal Type", Color = "#2E7D32" };
+            var category = new Category { Title = "New Meal Type", Color = "#1B7A43" };
             Categories.Add(category);
             await _categoryRepository.SaveItemAsync(category);
             await AppShell.DisplayToastAsync("Meal category added");
@@ -91,20 +96,34 @@ namespace MacroBite.PageModels
         [RelayCommand]
         private async Task AddTag()
         {
-            var tag = new Tag { Title = "New Tag", Color = "#1E88E5" };
+            var tag = new Tag { Title = "New Tag", Color = "#2563EB" };
             Tags.Add(tag);
             await _tagRepository.SaveItemAsync(tag);
             await AppShell.DisplayToastAsync("Dietary tag added");
         }
 
         [RelayCommand]
-        private async Task Reset()
+        private async Task ClearAllData()
         {
-            Preferences.Default.Remove(Constants.SeededPreferenceKey);
-            await _seedDataService.LoadSeedDataAsync();
-            Preferences.Default.Set(Constants.SeededPreferenceKey, true);
+            bool confirmed = await Shell.Current.DisplayAlert(
+                "Clear All Data",
+                "This will permanently delete all your saved recipes, daily logs, meal categories, and dietary tags. Continue?",
+                "Clear All",
+                "Cancel");
+
+            if (!confirmed)
+                return;
+
+            await _dailyLogRepository.DropTableAsync();
+            await _recipeItemRepository.DropTableAsync();
+            await _tagRepository.DropTableAsync();
+            await _recipeRepository.DropTableAsync();
+            await _categoryRepository.DropTableAsync();
+
+            Categories.Clear();
+            Tags.Clear();
+            await AppShell.DisplayToastAsync("All data cleared");
             await Shell.Current.GoToAsync("//main");
-            await AppShell.DisplayToastAsync("Sample recipes restored!");
         }
     }
 }
