@@ -2,7 +2,7 @@ namespace MacroBite.Data
 {
     public static class Constants
     {
-        public const string DatabaseFilename = "MacroBiteApp.db3";
+        public const string DatabaseFilename = "MacroBiteV2.db3";
 
         public const string CurrentUserIdKey = "macrobite_current_user_id";
 

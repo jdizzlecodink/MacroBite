@@ -2,6 +2,7 @@ using System.Collections.ObjectModel;
 using System.Text;
 using CommunityToolkit.Mvvm.ComponentModel;
 using CommunityToolkit.Mvvm.Input;
+using MacroBite.Data;
 using MacroBite.Models;
 using MacroBite.Pages.Modals;
 using MacroBite.Services;
@@ -20,6 +21,9 @@ namespace MacroBite.PageModels
         private readonly CategoryRepository _categoryRepository;
         private readonly TagRepository _tagRepository;
         private readonly DailyLogRepository _dailyLogRepository;
+        private readonly ShoppingListRepository _shoppingListRepository;
+        private readonly RatingRepository _ratingRepository;
+        private readonly FollowRepository _followRepository;
         private readonly AuthService _authService;
         private readonly ModalErrorHandler _errorHandler;
 
@@ -31,6 +35,9 @@ namespace MacroBite.PageModels
 
         [ObservableProperty]
         private string _author = "MacroBite Kitchen";
+
+        [ObservableProperty]
+        private string _imagePath = string.Empty;
 
         [ObservableProperty]
         private string _prepTimeText = "10";
@@ -70,6 +77,32 @@ namespace MacroBite.PageModels
 
         [ObservableProperty]
         private bool _canEdit = true;
+
+        [ObservableProperty]
+        private bool _isSavedRecipe;
+
+        // Follow Author
+        [ObservableProperty]
+        private bool _canFollowAuthor;
+
+        [ObservableProperty]
+        private bool _isFollowingAuthor;
+
+        // Public Rating System
+        [ObservableProperty]
+        private double _averageRating;
+
+        [ObservableProperty]
+        private int _ratingCount;
+
+        [ObservableProperty]
+        private int _selectedStars = 5;
+
+        [ObservableProperty]
+        private string _reviewComment = string.Empty;
+
+        [ObservableProperty]
+        private ObservableCollection<RecipeRating> _ratings = [];
 
         [ObservableProperty]
         private ObservableCollection<RecipeItem> _ingredients = [];
@@ -124,14 +157,29 @@ namespace MacroBite.PageModels
         ];
 
         public bool IsReadOnly => !CanEdit;
-
+        public bool HasImage => !string.IsNullOrWhiteSpace(ImagePath) && File.Exists(ImagePath);
+        public bool HasNoImage => !HasImage;
         public bool HasNoIngredients => Ingredients.Count == 0;
         public bool HasNoSteps => Steps.Count == 0;
+        public bool HasRatings => Ratings.Count > 0;
+        public bool HasNoRatings => Ratings.Count == 0;
+
+        public string RatingSummaryDisplay => RatingCount > 0
+            ? $"★ {AverageRating:0.0} ({RatingCount} {(RatingCount == 1 ? "rating" : "ratings")})"
+            : "No ratings yet — be the first!";
+
+        public string FollowAuthorButtonText => IsFollowingAuthor ? "Following" : "+ Follow Chef";
+
+        public bool Star1Filled => SelectedStars >= 1;
+        public bool Star2Filled => SelectedStars >= 2;
+        public bool Star3Filled => SelectedStars >= 3;
+        public bool Star4Filled => SelectedStars >= 4;
+        public bool Star5Filled => SelectedStars >= 5;
 
         public bool HasCompletedItems
             => _recipe?.Items.Any(i => i.IsCompleted) ?? false;
 
-        public string FavoriteLabel => IsFavorite ? "Saved" : "Favorite";
+        public string FavoriteLabel => IsFavorite ? "Liked" : "Like";
 
         public RecipeDetailPageModel(
             RecipeRepository recipeRepository,
@@ -139,6 +187,9 @@ namespace MacroBite.PageModels
             CategoryRepository categoryRepository,
             TagRepository tagRepository,
             DailyLogRepository dailyLogRepository,
+            ShoppingListRepository shoppingListRepository,
+            RatingRepository ratingRepository,
+            FollowRepository followRepository,
             AuthService authService,
             ModalErrorHandler errorHandler)
         {
@@ -147,17 +198,33 @@ namespace MacroBite.PageModels
             _categoryRepository = categoryRepository;
             _tagRepository = tagRepository;
             _dailyLogRepository = dailyLogRepository;
+            _shoppingListRepository = shoppingListRepository;
+            _ratingRepository = ratingRepository;
+            _followRepository = followRepository;
             _authService = authService;
             _errorHandler = errorHandler;
             _icon = _icons.First();
             UpdateMacroChart();
         }
 
-        partial void OnCanEditChanged(bool value) =>
-            OnPropertyChanged(nameof(IsReadOnly));
+        partial void OnCanEditChanged(bool value) => OnPropertyChanged(nameof(IsReadOnly));
+        partial void OnIsFavoriteChanged(bool value) => OnPropertyChanged(nameof(FavoriteLabel));
+        partial void OnIsFollowingAuthorChanged(bool value) => OnPropertyChanged(nameof(FollowAuthorButtonText));
 
-        partial void OnIsFavoriteChanged(bool value) =>
-            OnPropertyChanged(nameof(FavoriteLabel));
+        partial void OnImagePathChanged(string value)
+        {
+            OnPropertyChanged(nameof(HasImage));
+            OnPropertyChanged(nameof(HasNoImage));
+        }
+
+        partial void OnSelectedStarsChanged(int value)
+        {
+            OnPropertyChanged(nameof(Star1Filled));
+            OnPropertyChanged(nameof(Star2Filled));
+            OnPropertyChanged(nameof(Star3Filled));
+            OnPropertyChanged(nameof(Star4Filled));
+            OnPropertyChanged(nameof(Star5Filled));
+        }
 
         partial void OnProteinTextChanged(string value)
         {
@@ -249,9 +316,7 @@ namespace MacroBite.PageModels
             var ingredientsList = items.Where(i => !i.IsStep).ToList();
             var stepsList = items.Where(i => i.IsStep).ToList();
             for (int i = 0; i < stepsList.Count; i++)
-            {
                 stepsList[i].DisplayOrder = i + 1;
-            }
 
             MainThread.BeginInvokeOnMainThread(() =>
             {
@@ -301,6 +366,8 @@ namespace MacroBite.PageModels
                 };
                 Author = _recipe.Author;
                 CanEdit = true;
+                IsSavedRecipe = false;
+                CanFollowAuthor = false;
                 SetSelectedIcon(Icons.First());
                 SplitItems(_recipe.Items);
             }
@@ -319,6 +386,26 @@ namespace MacroBite.PageModels
         private async Task LoadTags() =>
             AllTags = await _tagRepository.ListAsync();
 
+        private async Task LoadRatingsAsync(int recipeId)
+        {
+            var list = await _ratingRepository.ListByRecipeAsync(recipeId);
+            Ratings = new ObservableCollection<RecipeRating>(list);
+            RatingCount = list.Count;
+            AverageRating = list.Count > 0 ? list.Average(r => r.Stars) : 0;
+
+            int userId = _authService.CurrentUser?.ID ?? 0;
+            var myRating = list.FirstOrDefault(r => r.UserID == userId);
+            if (myRating is not null)
+            {
+                SelectedStars = myRating.Stars;
+                ReviewComment = myRating.Comment;
+            }
+
+            OnPropertyChanged(nameof(HasRatings));
+            OnPropertyChanged(nameof(HasNoRatings));
+            OnPropertyChanged(nameof(RatingSummaryDisplay));
+        }
+
         private async Task LoadData(int id)
         {
             try
@@ -326,7 +413,8 @@ namespace MacroBite.PageModels
                 IsBusy = true;
                 _isLoadingData = true;
 
-                _recipe = await _recipeRepository.GetAsync(id);
+                int currentUserId = _authService.CurrentUser?.ID ?? 0;
+                _recipe = await _recipeRepository.GetAsync(id, currentUserId);
 
                 if (_recipe.IsNullOrNew())
                 {
@@ -334,11 +422,16 @@ namespace MacroBite.PageModels
                     return;
                 }
 
+                IsSavedRecipe = true;
                 CanEdit = _authService.CanEditRecipe(_recipe);
+                CanFollowAuthor = _recipe.OwnerUserID > 0 && _recipe.OwnerUserID != currentUserId;
+                if (CanFollowAuthor)
+                    IsFollowingAuthor = await _followRepository.IsFollowingAsync(currentUserId, _recipe.OwnerUserID);
 
                 Name = _recipe.Name;
                 Description = _recipe.Description;
                 Author = _recipe.Author;
+                ImagePath = _recipe.ImagePath;
                 PrepTimeText = _recipe.PrepTimeMinutes.ToString();
                 CookTimeText = _recipe.CookTimeMinutes.ToString();
                 ServingsText = _recipe.Servings.ToString();
@@ -366,10 +459,10 @@ namespace MacroBite.PageModels
 
                 var allTags = await _tagRepository.ListAsync();
                 foreach (var tag in allTags)
-                {
                     tag.IsSelected = _recipe.Tags.Any(t => t.ID == tag.ID);
-                }
                 AllTags = new(allTags);
+
+                await LoadRatingsAsync(_recipe.ID);
                 UpdateMacroChart();
             }
             catch (Exception e)
@@ -385,11 +478,137 @@ namespace MacroBite.PageModels
         }
 
         [RelayCommand]
+        private async Task PickRecipePhoto()
+        {
+            if (!CanEdit) return;
+
+            try
+            {
+                var photo = await MediaPicker.Default.PickPhotoAsync(new MediaPickerOptions
+                {
+                    Title = "Choose a recipe photo"
+                });
+
+                if (photo is null)
+                    return;
+
+                var photosDir = Path.Combine(FileSystem.AppDataDirectory, "recipe_photos");
+                Directory.CreateDirectory(photosDir);
+
+                var ext = Path.GetExtension(photo.FileName);
+                if (string.IsNullOrWhiteSpace(ext))
+                    ext = ".jpg";
+
+                var destFile = Path.Combine(photosDir, $"recipe_{DateTime.UtcNow.Ticks}{ext}");
+                await using var sourceStream = await photo.OpenReadAsync();
+                await using var destStream = File.OpenWrite(destFile);
+                await sourceStream.CopyToAsync(destStream);
+
+                ImagePath = destFile;
+            }
+            catch (Exception ex)
+            {
+                _errorHandler.HandleError(ex);
+            }
+        }
+
+        [RelayCommand]
+        private void RemoveRecipePhoto()
+        {
+            if (!CanEdit) return;
+            ImagePath = string.Empty;
+        }
+
+        [RelayCommand]
+        private async Task ToggleFollowAuthor()
+        {
+            if (_recipe is null || !CanFollowAuthor) return;
+
+            int currentUserId = _authService.CurrentUser?.ID ?? 0;
+            if (currentUserId <= 0) return;
+
+            if (IsFollowingAuthor)
+            {
+                await _followRepository.UnfollowAsync(currentUserId, _recipe.OwnerUserID);
+                IsFollowingAuthor = false;
+                await AppShell.DisplayToastAsync($"Unfollowed {Author}");
+            }
+            else
+            {
+                await _followRepository.FollowAsync(currentUserId, _recipe.OwnerUserID);
+                IsFollowingAuthor = true;
+                await AppShell.DisplayToastAsync($"Following {Author}! Their recipes will appear in your Feed.");
+            }
+        }
+
+        [RelayCommand]
+        private void SetRatingStars(string starsText)
+        {
+            if (int.TryParse(starsText, out var stars))
+                SelectedStars = Math.Clamp(stars, 1, 5);
+        }
+
+        [RelayCommand]
+        private async Task SubmitRating()
+        {
+            if (_recipe is null || _recipe.ID <= 0)
+            {
+                await Shell.Current.DisplayAlert("Save First", "Save the recipe before submitting ratings.", "OK");
+                return;
+            }
+
+            var user = _authService.CurrentUser;
+            if (user is null) return;
+
+            var rating = new RecipeRating
+            {
+                RecipeID = _recipe.ID,
+                UserID = user.ID,
+                UserDisplayName = user.DisplayName,
+                Stars = Math.Clamp(SelectedStars, 1, 5),
+                Comment = (ReviewComment ?? string.Empty).Trim(),
+                CreatedAt = DateTime.UtcNow.ToString("yyyy-MM-dd")
+            };
+
+            await _ratingRepository.SaveRatingAsync(rating);
+            await LoadRatingsAsync(_recipe.ID);
+            await Shell.Current.DisplayAlert("Rating Saved", $"You rated \"{Name}\" {SelectedStars}/5 stars!", "OK");
+        }
+
+        [RelayCommand]
+        private async Task AddIngredientsToShoppingList()
+        {
+            int userId = _authService.CurrentUser?.ID ?? 0;
+            if (userId <= 0) return;
+
+            var currentIngredients = Ingredients.Where(i => !string.IsNullOrWhiteSpace(i.Title)).ToList();
+            if (currentIngredients.Count == 0)
+            {
+                await Shell.Current.DisplayAlert("No Ingredients", "Add ingredients to this recipe first before sending them to your Shopping List.", "OK");
+                return;
+            }
+
+            int added = 0;
+            foreach (var ing in currentIngredients)
+            {
+                await _shoppingListRepository.AddItemAsync(new ShoppingListItem
+                {
+                    UserID = userId,
+                    RecipeID = _recipe?.ID ?? 0,
+                    RecipeName = string.IsNullOrWhiteSpace(Name) ? "Recipe" : Name.Trim(),
+                    Title = ing.Title,
+                    IsChecked = false
+                });
+                added++;
+            }
+
+            await Shell.Current.DisplayAlert("Added to Shopping List", $"Added {added} {(added == 1 ? "ingredient" : "ingredients")} to your Shopping List!", "OK");
+        }
+
+        [RelayCommand]
         private void SelectIcon(IconData selected)
         {
-            if (!CanEdit)
-                return;
-
+            if (!CanEdit) return;
             SetSelectedIcon(selected);
         }
 
@@ -421,13 +640,15 @@ namespace MacroBite.PageModels
         [RelayCommand]
         private async Task ToggleFavorite()
         {
-            IsFavorite = !IsFavorite;
-            if (!_recipe.IsNullOrNew())
+            int userId = _authService.CurrentUser?.ID ?? 0;
+            if (_recipe is null || _recipe.ID <= 0 || userId <= 0)
             {
-                _recipe.IsFavorite = IsFavorite;
-                await _recipeRepository.ToggleFavoriteAsync(_recipe.ID, IsFavorite);
+                IsFavorite = !IsFavorite;
+                return;
             }
-            await AppShell.DisplayToastAsync(IsFavorite ? "Saved to favorites" : "Removed from favorites");
+
+            IsFavorite = await _recipeRepository.ToggleFavoriteAsync(userId, _recipe.ID);
+            await AppShell.DisplayToastAsync(IsFavorite ? "Liked recipe" : "Removed like");
         }
 
         [RelayCommand]
@@ -436,6 +657,8 @@ namespace MacroBite.PageModels
             var sb = new StringBuilder();
             sb.AppendLine($"🍽️ {Name} ({Category?.Title ?? "Healthy Recipe"})");
             sb.AppendLine($"by {Author}");
+            if (RatingCount > 0)
+                sb.AppendLine($"★ {AverageRating:0.0} ({RatingCount} ratings)");
             sb.AppendLine();
             if (!string.IsNullOrWhiteSpace(Description))
             {
@@ -447,9 +670,7 @@ namespace MacroBite.PageModels
 
             var selectedTagNames = AllTags.Where(t => t.IsSelected).Select(t => $"#{t.Title.Replace(" ", "")}");
             if (selectedTagNames.Any())
-            {
                 sb.AppendLine($"🏷️ {string.Join(" ", selectedTagNames)}");
-            }
 
             if (Ingredients.Count > 0)
             {
@@ -515,6 +736,7 @@ namespace MacroBite.PageModels
 
             _recipe.Name = Name.Trim();
             _recipe.Description = Description.Trim();
+            _recipe.ImagePath = ImagePath ?? string.Empty;
             _recipe.Author = string.IsNullOrWhiteSpace(Author)
                 ? (_authService.CurrentUser?.DisplayName ?? "MacroBite Kitchen")
                 : Author.Trim();
@@ -525,7 +747,6 @@ namespace MacroBite.PageModels
             _recipe.Carbs = Math.Max(0, Carbs);
             _recipe.Fat = Math.Max(0, Fat);
             _recipe.Calories = Math.Max(0, Calories);
-            _recipe.IsFavorite = IsFavorite;
             _recipe.CategoryID = Category?.ID ?? 0;
             _recipe.Icon = Icon?.Icon ?? FluentUI.bowl_salad_24_regular;
 
@@ -536,10 +757,11 @@ namespace MacroBite.PageModels
                 foreach (var tag in AllTags)
                 {
                     if (tag.IsSelected)
-                    {
                         await _tagRepository.SaveItemAsync(tag, _recipe.ID);
-                    }
                 }
+
+                if (IsFavorite && _authService.CurrentUser is not null)
+                    await _recipeRepository.ToggleFavoriteAsync(_authService.CurrentUser.ID, _recipe.ID);
             }
 
             foreach (var item in _recipe.Items)
@@ -551,8 +773,13 @@ namespace MacroBite.PageModels
                 }
             }
 
-            await Shell.Current.GoToAsync("..");
-            await AppShell.DisplayToastAsync("Recipe saved!");
+            // When creating a new recipe, go directly to My Recipes so the user sees it right where they expect!
+            if (wasNew)
+                await Shell.Current.GoToAsync("//myrecipes");
+            else
+                await Shell.Current.GoToAsync("..");
+
+            await AppShell.DisplayToastAsync("Recipe saved to My Recipes!");
         }
 
         [RelayCommand]
@@ -677,21 +904,16 @@ namespace MacroBite.PageModels
         [RelayCommand]
         private async Task ToggleTag(Tag tag)
         {
-            if (!CanEdit)
-                return;
+            if (!CanEdit) return;
 
             tag.IsSelected = !tag.IsSelected;
 
             if (!_recipe.IsNullOrNew())
             {
                 if (tag.IsSelected)
-                {
                     await _tagRepository.SaveItemAsync(tag, _recipe.ID);
-                }
                 else
-                {
                     await _tagRepository.DeleteItemAsync(tag, _recipe.ID);
-                }
             }
 
             AllTags = new(AllTags);
@@ -700,8 +922,7 @@ namespace MacroBite.PageModels
         [RelayCommand]
         private async Task CleanCompletedItems()
         {
-            if (_recipe is null)
-                return;
+            if (_recipe is null) return;
 
             var completedItems = _recipe.Items.Where(i => i.IsCompleted).ToArray();
             foreach (var item in completedItems)

@@ -39,6 +39,9 @@ namespace MacroBite
             builder.Services.AddSingleton<CategoryRepository>();
             builder.Services.AddSingleton<TagRepository>();
             builder.Services.AddSingleton<DailyLogRepository>();
+            builder.Services.AddSingleton<FollowRepository>();
+            builder.Services.AddSingleton<RatingRepository>();
+            builder.Services.AddSingleton<ShoppingListRepository>();
             builder.Services.AddSingleton<AuthService>();
             builder.Services.AddSingleton<ModalErrorHandler>();
 
@@ -49,8 +52,12 @@ namespace MacroBite
 
             // PageModels & Pages
             builder.Services.AddSingleton<MainPageModel>();
+            builder.Services.AddSingleton<MyRecipesPageModel>();
             builder.Services.AddSingleton<RecipeListPageModel>();
+            builder.Services.AddSingleton<ShoppingListPageModel>();
             builder.Services.AddSingleton<ManageMetaPageModel>();
+            builder.Services.AddTransient<MyRecipesPage>();
+            builder.Services.AddTransient<ShoppingListPage>();
             builder.Services.AddTransient<ProfilePageModel>();
             builder.Services.AddTransient<ProfilePage>();
             builder.Services.AddTransient<AdminPageModel>();

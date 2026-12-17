@@ -9,6 +9,8 @@ namespace MacroBite.Services
     {
         private readonly UserRepository _userRepository;
         private readonly DailyLogRepository _dailyLogRepository;
+        private readonly FollowRepository _followRepository;
+        private readonly ShoppingListRepository _shoppingListRepository;
 
         public UserAccount? CurrentUser { get; private set; }
         public bool IsAuthenticated => CurrentUser is not null;
@@ -16,10 +18,16 @@ namespace MacroBite.Services
 
         public event EventHandler? CurrentUserChanged;
 
-        public AuthService(UserRepository userRepository, DailyLogRepository dailyLogRepository)
+        public AuthService(
+            UserRepository userRepository,
+            DailyLogRepository dailyLogRepository,
+            FollowRepository followRepository,
+            ShoppingListRepository shoppingListRepository)
         {
             _userRepository = userRepository;
             _dailyLogRepository = dailyLogRepository;
+            _followRepository = followRepository;
+            _shoppingListRepository = shoppingListRepository;
         }
 
         public async Task<bool> TryRestoreSessionAsync()
@@ -175,6 +183,8 @@ namespace MacroBite.Services
 
             var userId = CurrentUser.ID;
             await _dailyLogRepository.DeleteByUserAsync(userId);
+            await _followRepository.DeleteByUserAsync(userId);
+            await _shoppingListRepository.ClearAllForUserAsync(userId);
             await _userRepository.DeleteAsync(userId);
             Logout();
             return (true, string.Empty);

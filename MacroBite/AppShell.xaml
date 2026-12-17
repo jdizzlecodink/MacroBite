@@ -85,16 +85,28 @@
     </Shell.FlyoutHeader>
 
     <ShellContent
-        Title="Dashboard"
-        Icon="{StaticResource IconDashboard}"
+        Title="Feed"
+        Icon="{StaticResource IconFeed}"
         ContentTemplate="{DataTemplate pages:MainPage}"
         Route="main" />
 
     <ShellContent
-        Title="Browse Recipes"
-        Icon="{StaticResource IconRecipes}"
+        Title="My Recipes"
+        Icon="{StaticResource IconMyRecipes}"
+        ContentTemplate="{DataTemplate pages:MyRecipesPage}"
+        Route="myrecipes" />
+
+    <ShellContent
+        Title="Discover"
+        Icon="{StaticResource IconDiscover}"
         ContentTemplate="{DataTemplate pages:RecipeListPage}"
-        Route="recipes" />
+        Route="discover" />
+
+    <ShellContent
+        Title="Shopping List"
+        Icon="{StaticResource IconShopping}"
+        ContentTemplate="{DataTemplate pages:ShoppingListPage}"
+        Route="shopping" />
 
     <ShellContent
         Title="Meals &amp; Dietary Tags"

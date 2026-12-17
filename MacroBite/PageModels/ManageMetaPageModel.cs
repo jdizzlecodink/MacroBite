@@ -15,6 +15,8 @@ namespace MacroBite.PageModels
         private readonly RecipeRepository _recipeRepository;
         private readonly RecipeItemRepository _recipeItemRepository;
         private readonly DailyLogRepository _dailyLogRepository;
+        private readonly RatingRepository _ratingRepository;
+        private readonly ShoppingListRepository _shoppingListRepository;
         private readonly AuthService _authService;
 
         [ObservableProperty]
@@ -34,6 +36,8 @@ namespace MacroBite.PageModels
             RecipeRepository recipeRepository,
             RecipeItemRepository recipeItemRepository,
             DailyLogRepository dailyLogRepository,
+            RatingRepository ratingRepository,
+            ShoppingListRepository shoppingListRepository,
             AuthService authService)
         {
             _categoryRepository = categoryRepository;
@@ -41,6 +45,8 @@ namespace MacroBite.PageModels
             _recipeRepository = recipeRepository;
             _recipeItemRepository = recipeItemRepository;
             _dailyLogRepository = dailyLogRepository;
+            _ratingRepository = ratingRepository;
+            _shoppingListRepository = shoppingListRepository;
             _authService = authService;
         }
 
@@ -185,6 +191,8 @@ namespace MacroBite.PageModels
                 return;
 
             await _dailyLogRepository.DropTableAsync();
+            await _shoppingListRepository.DropTableAsync();
+            await _ratingRepository.DropTableAsync();
             await _recipeItemRepository.DropTableAsync();
             await _tagRepository.DropTableAsync();
             await _recipeRepository.DropTableAsync();

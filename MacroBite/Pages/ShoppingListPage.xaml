@@ -1,0 +1,119 @@
+<?xml version="1.0" encoding="utf-8" ?>
+<ContentPage xmlns="http://schemas.microsoft.com/dotnet/2021/maui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2009/xaml"
+             xmlns:pageModels="clr-namespace:MacroBite.PageModels"
+             xmlns:models="clr-namespace:MacroBite.Models"
+             xmlns:fonts="clr-namespace:Fonts"
+             xmlns:toolkit="http://schemas.microsoft.com/dotnet/2022/maui/toolkit"
+             x:Class="MacroBite.Pages.ShoppingListPage"
+             x:DataType="pageModels:ShoppingListPageModel"
+             x:Name="ShoppingPage"
+             Title="Shopping List">
+
+    <ContentPage.Behaviors>
+        <toolkit:EventToCommandBehavior
+            BindingContext="{Binding Path=BindingContext, Source={x:Reference ShoppingPage}, x:DataType=ContentPage}"
+            EventName="Appearing"
+            Command="{Binding AppearingCommand}" />
+    </ContentPage.Behaviors>
+
+    <ScrollView>
+        <VerticalStackLayout Padding="{StaticResource LayoutPadding}" Spacing="14">
+
+            <!-- Add Custom Grocery Item Card -->
+            <Border Style="{StaticResource CardStyle}" Padding="14">
+                <VerticalStackLayout Spacing="10">
+                    <Label Text="Add to Shopping List" Style="{StaticResource Title3}"/>
+                    <Grid ColumnDefinitions="*,Auto" ColumnSpacing="10">
+                        <Border Padding="12,0" StrokeShape="RoundRectangle 12" Stroke="{StaticResource DarkBorderStrong}" Background="{StaticResource DarkSurfaceSubtle}">
+                            <Entry Text="{Binding NewItemText}"
+                                   Placeholder="e.g. 2 lbs chicken breast, Greek yogurt..."
+                                   ReturnCommand="{Binding AddCustomItemCommand}"/>
+                        </Border>
+                        <Button Grid.Column="1"
+                                Text="+ Add"
+                                Command="{Binding AddCustomItemCommand}"
+                                Padding="16,8"/>
+                    </Grid>
+                </VerticalStackLayout>
+            </Border>
+
+            <!-- Summary & Actions Bar -->
+            <Grid ColumnDefinitions="*,Auto,Auto" ColumnSpacing="8" IsVisible="{Binding HasItems}">
+                <Label Text="{Binding SummaryText}" Style="{StaticResource Caption1Strong}" TextColor="{StaticResource TextSecondaryDark}" VerticalOptions="Center"/>
+                <Button Grid.Column="1"
+                        Text="Clear Checked"
+                        IsVisible="{Binding HasCheckedItems}"
+                        Command="{Binding ClearCheckedCommand}"
+                        Style="{StaticResource SecondaryButton}"
+                        FontSize="12"
+                        Padding="12,6"
+                        MinimumHeightRequest="34"/>
+                <Button Grid.Column="2"
+                        Text="Clear All"
+                        Command="{Binding ClearAllCommand}"
+                        Style="{StaticResource OutlineButton}"
+                        FontSize="12"
+                        Padding="12,6"
+                        MinimumHeightRequest="34"/>
+            </Grid>
+
+            <!-- Empty State -->
+            <Border Style="{StaticResource CardStyle}"
+                    IsVisible="{Binding HasNoItems}"
+                    Padding="24,32">
+                <VerticalStackLayout Spacing="10" HorizontalOptions="Center">
+                    <Border Padding="14"
+                            StrokeShape="RoundRectangle 18"
+                            StrokeThickness="0"
+                            HorizontalOptions="Center"
+                            Background="{StaticResource PrimarySoftDark}">
+                        <Label Text="{x:Static fonts:FluentUI.cart_24_regular}"
+                               FontFamily="{x:Static fonts:FluentUI.FontFamily}"
+                               FontSize="32"
+                               TextColor="{StaticResource PrimaryDark}"/>
+                    </Border>
+                    <Label Text="Your shopping list is empty" Style="{StaticResource Title3}" HorizontalTextAlignment="Center"/>
+                    <Label Text="Creating or liking a recipe won't clutter your list. Whenever you want to shop for a recipe, tap '+ Shopping List' on that recipe to send its ingredients here."
+                           Style="{StaticResource Body2}"
+                           TextColor="{StaticResource TextSecondaryDark}"
+                           HorizontalTextAlignment="Center"/>
+                </VerticalStackLayout>
+            </Border>
+
+            <!-- Shopping List Items -->
+            <VerticalStackLayout Spacing="10" BindableLayout.ItemsSource="{Binding Items}">
+                <BindableLayout.ItemTemplate>
+                    <DataTemplate x:DataType="models:ShoppingListItem">
+                        <Border Style="{StaticResource CardStyle}" Padding="12,10">
+                            <Grid ColumnDefinitions="Auto,*,Auto" ColumnSpacing="10">
+                                <CheckBox IsChecked="{Binding IsChecked}"
+                                          VerticalOptions="Center"
+                                          CheckedChanged="OnItemCheckedChanged"/>
+
+                                <VerticalStackLayout Grid.Column="1" VerticalOptions="Center" Spacing="2">
+                                    <Label Text="{Binding Title}" Style="{StaticResource Body2Strong}" LineBreakMode="WordWrap"/>
+                                    <Label Text="{Binding SourceDisplay}" Style="{StaticResource Caption2}" TextColor="{StaticResource TextMutedDark}"/>
+                                </VerticalStackLayout>
+
+                                <Button Grid.Column="2"
+                                        Text="×"
+                                        FontSize="18"
+                                        Padding="8,2"
+                                        MinimumHeightRequest="32"
+                                        MinimumWidthRequest="32"
+                                        Background="Transparent"
+                                        TextColor="{StaticResource TextMutedDark}"
+                                        Command="{Binding DeleteItemCommand, Source={RelativeSource AncestorType={x:Type pageModels:ShoppingListPageModel}}, x:DataType=pageModels:ShoppingListPageModel}"
+                                        CommandParameter="{Binding .}"
+                                        VerticalOptions="Center"/>
+                            </Grid>
+                        </Border>
+                    </DataTemplate>
+                </BindableLayout.ItemTemplate>
+            </VerticalStackLayout>
+
+            <BoxView HeightRequest="40" BackgroundColor="Transparent"/>
+        </VerticalStackLayout>
+    </ScrollView>
+</ContentPage>

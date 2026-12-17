@@ -11,6 +11,7 @@ namespace MacroBite.PageModels
         private readonly AuthService _authService;
         private readonly RecipeRepository _recipeRepository;
         private readonly DailyLogRepository _dailyLogRepository;
+        private readonly FollowRepository _followRepository;
         private readonly ModalErrorHandler _errorHandler;
         private readonly IServiceProvider _serviceProvider;
 
@@ -63,6 +64,12 @@ namespace MacroBite.PageModels
         private int _recipesCreatedCount;
 
         [ObservableProperty]
+        private int _followersCount;
+
+        [ObservableProperty]
+        private int _followingCount;
+
+        [ObservableProperty]
         private int _favoritesCount;
 
         [ObservableProperty]
@@ -108,12 +115,14 @@ namespace MacroBite.PageModels
             AuthService authService,
             RecipeRepository recipeRepository,
             DailyLogRepository dailyLogRepository,
+            FollowRepository followRepository,
             ModalErrorHandler errorHandler,
             IServiceProvider serviceProvider)
         {
             _authService = authService;
             _recipeRepository = recipeRepository;
             _dailyLogRepository = dailyLogRepository;
+            _followRepository = followRepository;
             _errorHandler = errorHandler;
             _serviceProvider = serviceProvider;
         }
@@ -153,9 +162,11 @@ namespace MacroBite.PageModels
                 TargetCarbsText = user.TargetCarbs.ToString();
                 TargetFatText = user.TargetFat.ToString();
 
-                var allRecipes = await _recipeRepository.ListAsync();
+                var allRecipes = await _recipeRepository.ListAsync(user.ID);
                 RecipesCreatedCount = allRecipes.Count(r => r.OwnerUserID == user.ID);
                 FavoritesCount = allRecipes.Count(r => r.IsFavorite);
+                FollowersCount = await _followRepository.GetFollowerCountAsync(user.ID);
+                FollowingCount = await _followRepository.GetFollowingCountAsync(user.ID);
 
                 var todayLogs = await _dailyLogRepository.ListByDateAsync(user.ID, DateTime.Today.ToString("yyyy-MM-dd"));
                 MealsLoggedTodayCount = todayLogs.Count;

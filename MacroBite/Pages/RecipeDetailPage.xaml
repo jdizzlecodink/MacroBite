@@ -83,7 +83,7 @@
         <ScrollView>
             <VerticalStackLayout Padding="{StaticResource LayoutPadding}" Spacing="16">
 
-                <!-- RBAC Read-Only Banner for General Users viewing another user's recipe -->
+                <!-- RBAC Read-Only Banner -->
                 <Border IsVisible="{Binding IsReadOnly}"
                         Padding="14,10"
                         StrokeShape="RoundRectangle 14"
@@ -95,12 +95,95 @@
                                FontSize="18"
                                TextColor="{StaticResource ProteinTextDark}"
                                VerticalOptions="Center"/>
-                        <Label Text="Viewing another user's recipe (read-only). You can still favorite, share, log macros, and check off steps."
+                        <Label Text="Viewing another chef's recipe. You can like, rate, follow them, log macros, or add ingredients to your Shopping List."
                                Style="{StaticResource Caption1}"
                                TextColor="{StaticResource ProteinTextDark}"
                                VerticalOptions="Center"/>
                     </HorizontalStackLayout>
                 </Border>
+
+                <!-- 0. Recipe Photo & Chef Follow Header Card -->
+                <Border Style="{StaticResource CardStyle}" Padding="0">
+                    <VerticalStackLayout Spacing="0">
+                        <!-- Uploaded Recipe Photo -->
+                        <Grid IsVisible="{Binding HasImage}" HeightRequest="220">
+                            <Border StrokeThickness="0" StrokeShape="RoundRectangle 18,18,0,0" Padding="0">
+                                <Image Source="{Binding ImagePath}" Aspect="AspectFill"/>
+                            </Border>
+                            <HorizontalStackLayout IsVisible="{Binding CanEdit}" Spacing="8" HorizontalOptions="End" VerticalOptions="End" Margin="12">
+                                <Button Text="Change Photo" Command="{Binding PickRecipePhotoCommand}" BackgroundColor="#CC18201C" TextColor="White" FontSize="12" Padding="12,6" MinimumHeightRequest="34" CornerRadius="10"/>
+                                <Button Text="Remove" Command="{Binding RemoveRecipePhotoCommand}" BackgroundColor="#CC3A1722" TextColor="#FDA4AF" FontSize="12" Padding="12,6" MinimumHeightRequest="34" CornerRadius="10"/>
+                            </HorizontalStackLayout>
+                        </Grid>
+
+                        <!-- Photo Upload Prompt (when no photo yet & can edit) -->
+                        <Border IsVisible="{Binding HasNoImage}"
+                                StrokeThickness="0"
+                                StrokeShape="RoundRectangle 18,18,0,0"
+                                Background="{StaticResource DarkSurfaceSubtle}"
+                                Padding="20,24">
+                            <VerticalStackLayout Spacing="8" HorizontalOptions="Center">
+                                <Label Text="{x:Static fonts:FluentUI.image_add_24_regular}"
+                                       FontFamily="{x:Static fonts:FluentUI.FontFamily}"
+                                       FontSize="32"
+                                       TextColor="{StaticResource PrimaryDark}"
+                                       HorizontalTextAlignment="Center"/>
+                                <Label Text="Add a photo of your recipe" Style="{StaticResource Body2Strong}" HorizontalTextAlignment="Center" IsVisible="{Binding CanEdit}"/>
+                                <Label Text="No dish photo uploaded" Style="{StaticResource Caption1}" TextColor="{StaticResource TextMutedDark}" HorizontalTextAlignment="Center" IsVisible="{Binding IsReadOnly}"/>
+                                <Button Text="Upload Recipe Photo"
+                                        IsVisible="{Binding CanEdit}"
+                                        Command="{Binding PickRecipePhotoCommand}"
+                                        Style="{StaticResource SecondaryButton}"
+                                        HorizontalOptions="Center"/>
+                            </VerticalStackLayout>
+                        </Border>
+
+                        <!-- Chef Info + Follow Button + Public Rating Badge -->
+                        <Grid ColumnDefinitions="*,Auto" Padding="16,12" ColumnSpacing="10">
+                            <VerticalStackLayout Spacing="2" VerticalOptions="Center">
+                                <Label Text="{Binding Author, StringFormat='Chef: {0}'}" Style="{StaticResource Body2Strong}"/>
+                                <Label Text="{Binding RatingSummaryDisplay}" FontFamily="OpenSansSemibold" FontSize="13" TextColor="#FBBF24"/>
+                            </VerticalStackLayout>
+
+                            <Button Grid.Column="1"
+                                    Text="{Binding FollowAuthorButtonText}"
+                                    IsVisible="{Binding CanFollowAuthor}"
+                                    Command="{Binding ToggleFollowAuthorCommand}"
+                                    CornerRadius="12"
+                                    FontSize="13"
+                                    Padding="14,7"
+                                    MinimumHeightRequest="36"
+                                    VerticalOptions="Center">
+                                <Button.Triggers>
+                                    <DataTrigger TargetType="Button" Binding="{Binding IsFollowingAuthor}" Value="True">
+                                        <Setter Property="BackgroundColor" Value="{StaticResource DarkSurfaceSubtle}"/>
+                                        <Setter Property="BorderColor" Value="{StaticResource PrimaryDark}"/>
+                                        <Setter Property="BorderWidth" Value="1"/>
+                                        <Setter Property="TextColor" Value="{StaticResource PrimaryDark}"/>
+                                    </DataTrigger>
+                                    <DataTrigger TargetType="Button" Binding="{Binding IsFollowingAuthor}" Value="False">
+                                        <Setter Property="BackgroundColor" Value="{StaticResource Primary}"/>
+                                        <Setter Property="BorderWidth" Value="0"/>
+                                        <Setter Property="TextColor" Value="White"/>
+                                    </DataTrigger>
+                                </Button.Triggers>
+                            </Button>
+                        </Grid>
+                    </VerticalStackLayout>
+                </Border>
+
+                <!-- Quick User Actions Bar: Add to Shopping List & Log Today -->
+                <Grid ColumnDefinitions="*,*" ColumnSpacing="10">
+                    <Button Text="+ Add to Shopping List"
+                            Style="{StaticResource OutlineButton}"
+                            Command="{Binding AddIngredientsToShoppingListCommand}"
+                            HeightRequest="46"/>
+                    <Button Grid.Column="1"
+                            Text="+ Log Serving Today"
+                            Style="{StaticResource SecondaryButton}"
+                            Command="{Binding LogTodayCommand}"
+                            HeightRequest="46"/>
+                </Grid>
 
                 <!-- 1. Live Macro Breakdown Card -->
                 <Border Style="{StaticResource CardStyle}">
@@ -108,20 +191,10 @@
                         <Grid ColumnDefinitions="*,Auto">
                             <VerticalStackLayout Spacing="1">
                                 <Label Text="Macro Breakdown" Style="{StaticResource Title3}"/>
-                                <Label Text="Per serving nutrition profile"
-                                       Style="{StaticResource Caption2}"
-                                       TextColor="{StaticResource TextMutedDark}"/>
+                                <Label Text="Per serving nutrition profile" Style="{StaticResource Caption2}" TextColor="{StaticResource TextMutedDark}"/>
                             </VerticalStackLayout>
-                            <Border Grid.Column="1"
-                                    Padding="11,5"
-                                    StrokeShape="RoundRectangle 12"
-                                    StrokeThickness="0"
-                                    VerticalOptions="Center"
-                                    Background="{StaticResource CaloriesSoftDark}">
-                                <Label Text="{Binding Calories, StringFormat='{0} kcal'}"
-                                       FontFamily="OpenSansSemibold"
-                                       FontSize="13"
-                                       TextColor="{StaticResource CaloriesTextDark}"/>
+                            <Border Grid.Column="1" Padding="11,5" StrokeShape="RoundRectangle 12" StrokeThickness="0" VerticalOptions="Center" Background="{StaticResource CaloriesSoftDark}">
+                                <Label Text="{Binding Calories, StringFormat='{0} kcal'}" FontFamily="OpenSansSemibold" FontSize="13" TextColor="{StaticResource CaloriesTextDark}"/>
                             </Border>
                         </Grid>
 
@@ -129,50 +202,35 @@
                             <chart:SfCircularChart.Legend>
                                 <controls:LegendExt Placement="Right">
                                     <chart:ChartLegend.LabelStyle>
-                                        <chart:ChartLegendLabelStyle
-                                            TextColor="{StaticResource LightOnDarkBackground}"
-                                            FontSize="14"
-                                            Margin="4"/>
+                                        <chart:ChartLegendLabelStyle TextColor="{StaticResource LightOnDarkBackground}" FontSize="14" Margin="4"/>
                                     </chart:ChartLegend.LabelStyle>
                                 </controls:LegendExt>
                             </chart:SfCircularChart.Legend>
-                            <chart:DoughnutSeries
-                                ItemsSource="{Binding MacroChartData}"
-                                PaletteBrushes="{Binding MacroChartColors}"
-                                XBindingPath="Macro"
-                                YBindingPath="Calories"
-                                InnerRadius="0.6"
-                                EnableTooltip="True"/>
+                            <chart:DoughnutSeries ItemsSource="{Binding MacroChartData}" PaletteBrushes="{Binding MacroChartColors}" XBindingPath="Macro" YBindingPath="Calories" InnerRadius="0.6" EnableTooltip="True"/>
                         </chart:SfCircularChart>
 
                         <Grid ColumnDefinitions="*,*,*" ColumnSpacing="8">
                             <Border Style="{StaticResource MacroPillBase}" Padding="8,8" Background="{StaticResource ProteinSoftDark}">
                                 <VerticalStackLayout HorizontalOptions="Center" Spacing="1">
-                                    <Label Text="{Binding Protein, StringFormat='{0}g'}" FontFamily="OpenSansSemibold" FontSize="16" HorizontalTextAlignment="Center"
-                                           TextColor="{StaticResource ProteinTextDark}"/>
+                                    <Label Text="{Binding Protein, StringFormat='{0}g'}" FontFamily="OpenSansSemibold" FontSize="16" HorizontalTextAlignment="Center" TextColor="{StaticResource ProteinTextDark}"/>
                                     <Label Text="Protein" FontSize="11" HorizontalTextAlignment="Center" TextColor="{StaticResource TextSecondaryDark}"/>
                                 </VerticalStackLayout>
                             </Border>
                             <Border Grid.Column="1" Style="{StaticResource MacroPillBase}" Padding="8,8" Background="{StaticResource CarbsSoftDark}">
                                 <VerticalStackLayout HorizontalOptions="Center" Spacing="1">
-                                    <Label Text="{Binding Carbs, StringFormat='{0}g'}" FontFamily="OpenSansSemibold" FontSize="16" HorizontalTextAlignment="Center"
-                                           TextColor="{StaticResource CarbsTextDark}"/>
+                                    <Label Text="{Binding Carbs, StringFormat='{0}g'}" FontFamily="OpenSansSemibold" FontSize="16" HorizontalTextAlignment="Center" TextColor="{StaticResource CarbsTextDark}"/>
                                     <Label Text="Carbs" FontSize="11" HorizontalTextAlignment="Center" TextColor="{StaticResource TextSecondaryDark}"/>
                                 </VerticalStackLayout>
                             </Border>
                             <Border Grid.Column="2" Style="{StaticResource MacroPillBase}" Padding="8,8" Background="{StaticResource FatSoftDark}">
                                 <VerticalStackLayout HorizontalOptions="Center" Spacing="1">
-                                    <Label Text="{Binding Fat, StringFormat='{0}g'}" FontFamily="OpenSansSemibold" FontSize="16" HorizontalTextAlignment="Center"
-                                           TextColor="{StaticResource FatTextDark}"/>
+                                    <Label Text="{Binding Fat, StringFormat='{0}g'}" FontFamily="OpenSansSemibold" FontSize="16" HorizontalTextAlignment="Center" TextColor="{StaticResource FatTextDark}"/>
                                     <Label Text="Fat" FontSize="11" HorizontalTextAlignment="Center" TextColor="{StaticResource TextSecondaryDark}"/>
                                 </VerticalStackLayout>
                             </Border>
                         </Grid>
 
-                        <Label Text="{Binding MacroSplitSummary}"
-                               Style="{StaticResource Caption1}"
-                               TextColor="{StaticResource TextSecondaryDark}"
-                               HorizontalTextAlignment="Center"/>
+                        <Label Text="{Binding MacroSplitSummary}" Style="{StaticResource Caption1}" TextColor="{StaticResource TextSecondaryDark}" HorizontalTextAlignment="Center"/>
                     </VerticalStackLayout>
                 </Border>
 
@@ -206,35 +264,22 @@
                             <VerticalStackLayout Grid.Column="1" Spacing="4">
                                 <Label Text="Meal Type" Style="{StaticResource Caption1Strong}" TextColor="{StaticResource TextSecondaryDark}"/>
                                 <Border Padding="12,0" StrokeShape="RoundRectangle 12" Stroke="{StaticResource DarkBorderStrong}" Background="{StaticResource DarkSurfaceSubtle}">
-                                    <Picker ItemsSource="{Binding Categories}"
-                                            SelectedItem="{Binding Category}"
-                                            SelectedIndex="{Binding CategoryIndex}"
-                                            IsEnabled="{Binding CanEdit}"/>
+                                    <Picker ItemsSource="{Binding Categories}" SelectedItem="{Binding Category}" SelectedIndex="{Binding CategoryIndex}" IsEnabled="{Binding CanEdit}"/>
                                 </Border>
                             </VerticalStackLayout>
                         </Grid>
                     </VerticalStackLayout>
                 </Border>
 
-                <!-- 3. Nutrition & Timing Card (Clean explicit color-coded labels, live auto-calc kcal) -->
+                <!-- 3. Nutrition & Timing Card -->
                 <Border Style="{StaticResource CardStyle}">
                     <VerticalStackLayout Spacing="14">
                         <Grid ColumnDefinitions="*,Auto">
                             <VerticalStackLayout Spacing="1" VerticalOptions="Center">
                                 <Label Text="Nutrition &amp; Timing" Style="{StaticResource Title3}"/>
-                                <Label Text="Calories auto-update as you edit P, C, or F"
-                                       Style="{StaticResource Caption2}"
-                                       TextColor="{StaticResource TextMutedDark}"/>
+                                <Label Text="Calories auto-update as you edit P, C, or F" Style="{StaticResource Caption2}" TextColor="{StaticResource TextMutedDark}"/>
                             </VerticalStackLayout>
-                            <Button Grid.Column="1"
-                                    Text="Recalc kcal"
-                                    IsVisible="{Binding CanEdit}"
-                                    Command="{Binding AutoCalculateCaloriesCommand}"
-                                    Style="{StaticResource SecondaryButton}"
-                                    Padding="12,6"
-                                    MinimumHeightRequest="34"
-                                    FontSize="12"
-                                    VerticalOptions="Center"/>
+                            <Button Grid.Column="1" Text="Recalc kcal" IsVisible="{Binding CanEdit}" Command="{Binding AutoCalculateCaloriesCommand}" Style="{StaticResource SecondaryButton}" Padding="12,6" MinimumHeightRequest="34" FontSize="12" VerticalOptions="Center"/>
                         </Grid>
 
                         <Grid ColumnDefinitions="*,*,*,*" ColumnSpacing="8">
@@ -292,26 +337,17 @@
                     </VerticalStackLayout>
                 </Border>
 
-                <!-- 4. Dish Icon & Dietary Tags Card (Selected icon matches containing card background!) -->
+                <!-- 4. Dish Icon & Dietary Tags Card -->
                 <Border Style="{StaticResource CardStyle}">
                     <VerticalStackLayout Spacing="12">
                         <Label Text="Dish Icon" Style="{StaticResource Title3}"/>
 
-                        <FlexLayout Direction="Row"
-                                    Wrap="Wrap"
-                                    AlignItems="Center"
-                                    JustifyContent="Start"
-                                    BindableLayout.ItemsSource="{Binding Icons}">
+                        <FlexLayout Direction="Row" Wrap="Wrap" AlignItems="Center" JustifyContent="Start" BindableLayout.ItemsSource="{Binding Icons}">
                             <BindableLayout.ItemTemplate>
                                 <DataTemplate x:DataType="models:IconData">
-                                    <Border Padding="12,8"
-                                            Margin="0,0,10,10"
-                                            StrokeShape="RoundRectangle 12"
-                                            Background="{StaticResource DarkSecondaryBackground}">
+                                    <Border Padding="12,8" Margin="0,0,10,10" StrokeShape="RoundRectangle 12" Background="{StaticResource DarkSecondaryBackground}">
                                         <Border.GestureRecognizers>
-                                            <TapGestureRecognizer
-                                                Command="{Binding SelectIconCommand, Source={RelativeSource AncestorType={x:Type pageModels:RecipeDetailPageModel}}, x:DataType=pageModels:RecipeDetailPageModel}"
-                                                CommandParameter="{Binding .}"/>
+                                            <TapGestureRecognizer Command="{Binding SelectIconCommand, Source={RelativeSource AncestorType={x:Type pageModels:RecipeDetailPageModel}}, x:DataType=pageModels:RecipeDetailPageModel}" CommandParameter="{Binding .}"/>
                                         </Border.GestureRecognizers>
                                         <Border.Triggers>
                                             <DataTrigger TargetType="Border" Binding="{Binding IsSelected}" Value="True">
@@ -325,12 +361,7 @@
                                         </Border.Triggers>
 
                                         <Grid RowDefinitions="Auto,3" RowSpacing="4">
-                                            <Label Text="{Binding Icon}"
-                                                   FontFamily="{x:Static fonts:FluentUI.FontFamily}"
-                                                   FontSize="24"
-                                                   VerticalOptions="Center"
-                                                   HorizontalOptions="Center"
-                                                   SemanticProperties.Description="{Binding Description}">
+                                            <Label Text="{Binding Icon}" FontFamily="{x:Static fonts:FluentUI.FontFamily}" FontSize="24" VerticalOptions="Center" HorizontalOptions="Center" SemanticProperties.Description="{Binding Description}">
                                                 <Label.Triggers>
                                                     <DataTrigger TargetType="Label" Binding="{Binding IsSelected}" Value="True">
                                                         <Setter Property="TextColor" Value="{StaticResource PrimaryDark}"/>
@@ -340,12 +371,7 @@
                                                     </DataTrigger>
                                                 </Label.Triggers>
                                             </Label>
-                                            <BoxView Color="{StaticResource PrimaryDark}"
-                                                     HeightRequest="3"
-                                                     CornerRadius="2"
-                                                     HorizontalOptions="Fill"
-                                                     Grid.Row="1"
-                                                     IsVisible="{Binding IsSelected}"/>
+                                            <BoxView Color="{StaticResource PrimaryDark}" HeightRequest="3" CornerRadius="2" HorizontalOptions="Fill" Grid.Row="1" IsVisible="{Binding IsSelected}"/>
                                         </Grid>
                                     </Border>
                                 </DataTemplate>
@@ -355,59 +381,22 @@
                         <BoxView HeightRequest="1" BackgroundColor="{StaticResource DarkBorder}"/>
 
                         <Label Text="Dietary Tags" Style="{StaticResource Title3}"/>
-                        <FlexLayout Direction="Row"
-                                    Wrap="Wrap"
-                                    AlignItems="Center"
-                                    JustifyContent="Start"
-                                    BindableLayout.ItemsSource="{Binding AllTags}"
-                                    BindableLayout.ItemTemplateSelector="{StaticResource ChipDataTemplateSelector}"/>
+                        <FlexLayout Direction="Row" Wrap="Wrap" AlignItems="Center" JustifyContent="Start" BindableLayout.ItemsSource="{Binding AllTags}" BindableLayout.ItemTemplateSelector="{StaticResource ChipDataTemplateSelector}"/>
                     </VerticalStackLayout>
                 </Border>
 
-                <!-- Save & Log Actions -->
-                <Grid ColumnDefinitions="*,Auto" ColumnSpacing="10">
-                    <Button Text="Save Recipe"
-                            IsVisible="{Binding CanEdit}"
-                            HeightRequest="{OnIdiom 50, Desktop=54}"
-                            Command="{Binding SaveCommand}" />
-                    <Button Grid.Column="1"
-                            Text="+ Log Today"
-                            HeightRequest="{OnIdiom 50, Desktop=54}"
-                            Style="{StaticResource SecondaryButton}"
-                            Command="{Binding LogTodayCommand}" />
-                </Grid>
-
-                <!-- 5. Ingredients Section (Discrete Modal) -->
-                <Grid ColumnDefinitions="*,Auto,Auto" ColumnSpacing="8" Margin="0,6,0,0">
+                <!-- 5. Ingredients Section -->
+                <Grid ColumnDefinitions="*,Auto,Auto" ColumnSpacing="8" Margin="0,4,0,0">
                     <Label Text="Ingredients" Style="{StaticResource Title2}" VerticalOptions="Center"/>
-                    <ImageButton Grid.Column="1"
-                                 Source="{StaticResource IconClean}"
-                                 VerticalOptions="Center"
-                                 Aspect="Center"
-                                 HeightRequest="40"
-                                 WidthRequest="40"
-                                 IsVisible="{Binding HasCompletedItems}"
-                                 Command="{Binding CleanCompletedItemsCommand}"
-                                 SemanticProperties.Description="Reset checked items"/>
-                    <Button Grid.Column="2"
-                            Text="+ Ingredient"
-                            IsVisible="{Binding CanEdit}"
-                            Command="{Binding AddIngredientCommand}"
-                            Style="{StaticResource SecondaryButton}"
-                            VerticalOptions="Center"/>
+                    <ImageButton Grid.Column="1" Source="{StaticResource IconClean}" VerticalOptions="Center" Aspect="Center" HeightRequest="40" WidthRequest="40" IsVisible="{Binding HasCompletedItems}" Command="{Binding CleanCompletedItemsCommand}" SemanticProperties.Description="Reset checked items"/>
+                    <Button Grid.Column="2" Text="+ Ingredient" IsVisible="{Binding CanEdit}" Command="{Binding AddIngredientCommand}" Style="{StaticResource SecondaryButton}" VerticalOptions="Center"/>
                 </Grid>
 
-                <Border Style="{StaticResource SubtleSurfaceStyle}"
-                        IsVisible="{Binding HasNoIngredients}"
-                        Padding="14,12">
-                    <Label Text="No ingredients added yet. Tap '+ Ingredient' to add one."
-                           Style="{StaticResource Caption1}"
-                           TextColor="{StaticResource TextMutedDark}"/>
+                <Border Style="{StaticResource SubtleSurfaceStyle}" IsVisible="{Binding HasNoIngredients}" Padding="14,12">
+                    <Label Text="No ingredients added yet. Tap '+ Ingredient' to add one." Style="{StaticResource Caption1}" TextColor="{StaticResource TextMutedDark}"/>
                 </Border>
 
-                <VerticalStackLayout
-                    Spacing="10"
-                    BindableLayout.ItemsSource="{Binding Ingredients}">
+                <VerticalStackLayout Spacing="10" BindableLayout.ItemsSource="{Binding Ingredients}">
                     <BindableLayout.ItemTemplate>
                         <DataTemplate x:DataType="models:RecipeItem">
                             <controls:RecipeItemView ItemCompletedCommand="{Binding ItemCompletedCommand, Source={RelativeSource AncestorType={x:Type pageModels:RecipeDetailPageModel}}, x:DataType=pageModels:RecipeDetailPageModel}" />
@@ -415,34 +404,108 @@
                     </BindableLayout.ItemTemplate>
                 </VerticalStackLayout>
 
-                <!-- 6. Cooking Instructions Section (Discrete Modal) -->
-                <Grid ColumnDefinitions="*,Auto" Margin="0,6,0,0">
+                <!-- 6. Cooking Instructions Section -->
+                <Grid ColumnDefinitions="*,Auto" Margin="0,4,0,0">
                     <Label Text="Cooking Instructions" Style="{StaticResource Title2}" VerticalOptions="Center"/>
-                    <Button Grid.Column="1"
-                            Text="+ Step"
-                            IsVisible="{Binding CanEdit}"
-                            Command="{Binding AddStepCommand}"
-                            Style="{StaticResource SecondaryButton}"
-                            VerticalOptions="Center"/>
+                    <Button Grid.Column="1" Text="+ Step" IsVisible="{Binding CanEdit}" Command="{Binding AddStepCommand}" Style="{StaticResource SecondaryButton}" VerticalOptions="Center"/>
                 </Grid>
 
-                <Border Style="{StaticResource SubtleSurfaceStyle}"
-                        IsVisible="{Binding HasNoSteps}"
-                        Padding="14,12">
-                    <Label Text="No cooking instructions added yet. Tap '+ Step' to add one."
-                           Style="{StaticResource Caption1}"
-                           TextColor="{StaticResource TextMutedDark}"/>
+                <Border Style="{StaticResource SubtleSurfaceStyle}" IsVisible="{Binding HasNoSteps}" Padding="14,12">
+                    <Label Text="No cooking instructions added yet. Tap '+ Step' to add one." Style="{StaticResource Caption1}" TextColor="{StaticResource TextMutedDark}"/>
                 </Border>
 
-                <VerticalStackLayout
-                    Spacing="10"
-                    BindableLayout.ItemsSource="{Binding Steps}">
+                <VerticalStackLayout Spacing="10" BindableLayout.ItemsSource="{Binding Steps}">
                     <BindableLayout.ItemTemplate>
                         <DataTemplate x:DataType="models:RecipeItem">
                             <controls:RecipeItemView ItemCompletedCommand="{Binding ItemCompletedCommand, Source={RelativeSource AncestorType={x:Type pageModels:RecipeDetailPageModel}}, x:DataType=pageModels:RecipeDetailPageModel}" />
                         </DataTemplate>
                     </BindableLayout.ItemTemplate>
                 </VerticalStackLayout>
+
+                <!-- Save Recipe Button -->
+                <Button Text="Save Recipe"
+                        IsVisible="{Binding CanEdit}"
+                        HeightRequest="{OnIdiom 50, Desktop=54}"
+                        Command="{Binding SaveCommand}" />
+
+                <!-- 7. Public 5-Star Ratings & Reviews Card (visible once recipe is saved) -->
+                <Border Style="{StaticResource CardStyle}" IsVisible="{Binding IsSavedRecipe}">
+                    <VerticalStackLayout Spacing="14">
+                        <VerticalStackLayout Spacing="2">
+                            <Label Text="Community Ratings &amp; Reviews" Style="{StaticResource Title3}"/>
+                            <Label Text="{Binding RatingSummaryDisplay}" FontFamily="OpenSansSemibold" FontSize="14" TextColor="#FBBF24"/>
+                        </VerticalStackLayout>
+
+                        <!-- Interactive Star Rating Form -->
+                        <Border Style="{StaticResource SubtleSurfaceStyle}" Padding="14">
+                            <VerticalStackLayout Spacing="10">
+                                <Label Text="Rate this recipe" Style="{StaticResource Body2Strong}"/>
+
+                                <HorizontalStackLayout Spacing="6">
+                                    <Button Text="★" FontSize="24" Padding="8,2" MinimumWidthRequest="42" MinimumHeightRequest="42" Background="Transparent" Command="{Binding SetRatingStarsCommand}" CommandParameter="1">
+                                        <Button.Triggers>
+                                            <DataTrigger TargetType="Button" Binding="{Binding Star1Filled}" Value="True"><Setter Property="TextColor" Value="#FBBF24"/></DataTrigger>
+                                            <DataTrigger TargetType="Button" Binding="{Binding Star1Filled}" Value="False"><Setter Property="TextColor" Value="{StaticResource Gray500}"/></DataTrigger>
+                                        </Button.Triggers>
+                                    </Button>
+                                    <Button Text="★" FontSize="24" Padding="8,2" MinimumWidthRequest="42" MinimumHeightRequest="42" Background="Transparent" Command="{Binding SetRatingStarsCommand}" CommandParameter="2">
+                                        <Button.Triggers>
+                                            <DataTrigger TargetType="Button" Binding="{Binding Star2Filled}" Value="True"><Setter Property="TextColor" Value="#FBBF24"/></DataTrigger>
+                                            <DataTrigger TargetType="Button" Binding="{Binding Star2Filled}" Value="False"><Setter Property="TextColor" Value="{StaticResource Gray500}"/></DataTrigger>
+                                        </Button.Triggers>
+                                    </Button>
+                                    <Button Text="★" FontSize="24" Padding="8,2" MinimumWidthRequest="42" MinimumHeightRequest="42" Background="Transparent" Command="{Binding SetRatingStarsCommand}" CommandParameter="3">
+                                        <Button.Triggers>
+                                            <DataTrigger TargetType="Button" Binding="{Binding Star3Filled}" Value="True"><Setter Property="TextColor" Value="#FBBF24"/></DataTrigger>
+                                            <DataTrigger TargetType="Button" Binding="{Binding Star3Filled}" Value="False"><Setter Property="TextColor" Value="{StaticResource Gray500}"/></DataTrigger>
+                                        </Button.Triggers>
+                                    </Button>
+                                    <Button Text="★" FontSize="24" Padding="8,2" MinimumWidthRequest="42" MinimumHeightRequest="42" Background="Transparent" Command="{Binding SetRatingStarsCommand}" CommandParameter="4">
+                                        <Button.Triggers>
+                                            <DataTrigger TargetType="Button" Binding="{Binding Star4Filled}" Value="True"><Setter Property="TextColor" Value="#FBBF24"/></DataTrigger>
+                                            <DataTrigger TargetType="Button" Binding="{Binding Star4Filled}" Value="False"><Setter Property="TextColor" Value="{StaticResource Gray500}"/></DataTrigger>
+                                        </Button.Triggers>
+                                    </Button>
+                                    <Button Text="★" FontSize="24" Padding="8,2" MinimumWidthRequest="42" MinimumHeightRequest="42" Background="Transparent" Command="{Binding SetRatingStarsCommand}" CommandParameter="5">
+                                        <Button.Triggers>
+                                            <DataTrigger TargetType="Button" Binding="{Binding Star5Filled}" Value="True"><Setter Property="TextColor" Value="#FBBF24"/></DataTrigger>
+                                            <DataTrigger TargetType="Button" Binding="{Binding Star5Filled}" Value="False"><Setter Property="TextColor" Value="{StaticResource Gray500}"/></DataTrigger>
+                                        </Button.Triggers>
+                                    </Button>
+                                </HorizontalStackLayout>
+
+                                <Border Padding="10,4" StrokeShape="RoundRectangle 10" Stroke="{StaticResource DarkBorderStrong}" Background="{StaticResource DarkSecondaryBackground}">
+                                    <Editor Text="{Binding ReviewComment}" Placeholder="Optional review comment (e.g. Great post-workout meal!)" AutoSize="TextChanges" MinimumHeightRequest="56"/>
+                                </Border>
+
+                                <Button Text="Submit Rating" Command="{Binding SubmitRatingCommand}" Style="{StaticResource SecondaryButton}"/>
+                            </VerticalStackLayout>
+                        </Border>
+
+                        <!-- Public Reviews List -->
+                        <Label Text="No reviews yet — be the first to rate this recipe!"
+                               IsVisible="{Binding HasNoRatings}"
+                               Style="{StaticResource Caption1}"
+                               TextColor="{StaticResource TextMutedDark}"/>
+
+                        <VerticalStackLayout Spacing="8" IsVisible="{Binding HasRatings}" BindableLayout.ItemsSource="{Binding Ratings}">
+                            <BindableLayout.ItemTemplate>
+                                <DataTemplate x:DataType="models:RecipeRating">
+                                    <Border Style="{StaticResource SubtleSurfaceStyle}" Padding="12">
+                                        <VerticalStackLayout Spacing="4">
+                                            <Grid ColumnDefinitions="*,Auto">
+                                                <Label Text="{Binding UserDisplayName}" Style="{StaticResource Body2Strong}"/>
+                                                <Label Grid.Column="1" Text="{Binding DateDisplay}" Style="{StaticResource Caption2}" TextColor="{StaticResource TextMutedDark}"/>
+                                            </Grid>
+                                            <Label Text="{Binding StarsDisplay}" FontSize="15" TextColor="#FBBF24"/>
+                                            <Label Text="{Binding Comment}" IsVisible="{Binding HasComment}" Style="{StaticResource Body2}" TextColor="{StaticResource TextSecondaryDark}"/>
+                                        </VerticalStackLayout>
+                                    </Border>
+                                </DataTemplate>
+                            </BindableLayout.ItemTemplate>
+                        </VerticalStackLayout>
+                    </VerticalStackLayout>
+                </Border>
 
                 <BoxView HeightRequest="40" BackgroundColor="Transparent"/>
             </VerticalStackLayout>

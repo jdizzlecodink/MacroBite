@@ -103,24 +103,30 @@
                 </VerticalStackLayout>
             </Border>
 
-            <!-- Personal Stats -->
-            <Grid ColumnDefinitions="*,*,*" ColumnSpacing="10">
-                <Border Style="{StaticResource CardStyle}" Padding="14">
+            <!-- Personal Stats (My Recipes, Followers, Following, Liked) -->
+            <Grid ColumnDefinitions="*,*,*,*" ColumnSpacing="10">
+                <Border Style="{StaticResource CardStyle}" Padding="12">
                     <VerticalStackLayout HorizontalOptions="Center" Spacing="2">
                         <Label Text="{Binding RecipesCreatedCount}" Style="{StaticResource Title2}" HorizontalTextAlignment="Center" TextColor="{StaticResource PrimaryDark}"/>
                         <Label Text="My Recipes" Style="{StaticResource Caption2}" TextColor="{StaticResource TextSecondaryDark}" HorizontalTextAlignment="Center"/>
                     </VerticalStackLayout>
                 </Border>
-                <Border Grid.Column="1" Style="{StaticResource CardStyle}" Padding="14">
+                <Border Grid.Column="1" Style="{StaticResource CardStyle}" Padding="12">
                     <VerticalStackLayout HorizontalOptions="Center" Spacing="2">
-                        <Label Text="{Binding FavoritesCount}" Style="{StaticResource Title2}" HorizontalTextAlignment="Center" TextColor="{StaticResource FavoriteColor}"/>
-                        <Label Text="Favorites" Style="{StaticResource Caption2}" TextColor="{StaticResource TextSecondaryDark}" HorizontalTextAlignment="Center"/>
+                        <Label Text="{Binding FollowersCount}" Style="{StaticResource Title2}" HorizontalTextAlignment="Center" TextColor="{StaticResource ProteinTextDark}"/>
+                        <Label Text="Followers" Style="{StaticResource Caption2}" TextColor="{StaticResource TextSecondaryDark}" HorizontalTextAlignment="Center"/>
                     </VerticalStackLayout>
                 </Border>
-                <Border Grid.Column="2" Style="{StaticResource CardStyle}" Padding="14">
+                <Border Grid.Column="2" Style="{StaticResource CardStyle}" Padding="12">
                     <VerticalStackLayout HorizontalOptions="Center" Spacing="2">
-                        <Label Text="{Binding MealsLoggedTodayCount}" Style="{StaticResource Title2}" HorizontalTextAlignment="Center" TextColor="{StaticResource CaloriesTextDark}"/>
-                        <Label Text="Logged Today" Style="{StaticResource Caption2}" TextColor="{StaticResource TextSecondaryDark}" HorizontalTextAlignment="Center"/>
+                        <Label Text="{Binding FollowingCount}" Style="{StaticResource Title2}" HorizontalTextAlignment="Center" TextColor="{StaticResource CarbsTextDark}"/>
+                        <Label Text="Following" Style="{StaticResource Caption2}" TextColor="{StaticResource TextSecondaryDark}" HorizontalTextAlignment="Center"/>
+                    </VerticalStackLayout>
+                </Border>
+                <Border Grid.Column="3" Style="{StaticResource CardStyle}" Padding="12">
+                    <VerticalStackLayout HorizontalOptions="Center" Spacing="2">
+                        <Label Text="{Binding FavoritesCount}" Style="{StaticResource Title2}" HorizontalTextAlignment="Center" TextColor="{StaticResource FavoriteColor}"/>
+                        <Label Text="Liked" Style="{StaticResource Caption2}" TextColor="{StaticResource TextSecondaryDark}" HorizontalTextAlignment="Center"/>
                     </VerticalStackLayout>
                 </Border>
             </Grid>

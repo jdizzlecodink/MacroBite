@@ -1,0 +1,226 @@
+<?xml version="1.0" encoding="utf-8" ?>
+<ContentPage xmlns="http://schemas.microsoft.com/dotnet/2021/maui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2009/xaml"
+             xmlns:pageModels="clr-namespace:MacroBite.PageModels"
+             xmlns:models="clr-namespace:MacroBite.Models"
+             xmlns:controls="clr-namespace:MacroBite.Pages.Controls"
+             xmlns:fonts="clr-namespace:Fonts"
+             xmlns:toolkit="http://schemas.microsoft.com/dotnet/2022/maui/toolkit"
+             x:Class="MacroBite.Pages.MyRecipesPage"
+             x:DataType="pageModels:MyRecipesPageModel"
+             x:Name="MyRecipesRoot"
+             Title="My Recipes">
+
+    <ContentPage.Behaviors>
+        <toolkit:EventToCommandBehavior
+            BindingContext="{Binding Path=BindingContext, Source={x:Reference MyRecipesRoot}, x:DataType=ContentPage}"
+            EventName="Appearing"
+            Command="{Binding AppearingCommand}" />
+    </ContentPage.Behaviors>
+
+    <Grid>
+        <ScrollView>
+            <VerticalStackLayout Padding="{StaticResource LayoutPadding}" Spacing="14">
+
+                <!-- Clear Tab Switcher: My Created Recipes vs Liked Recipes -->
+                <Border Style="{StaticResource CardStyle}" Padding="6">
+                    <Grid ColumnDefinitions="*,*" ColumnSpacing="6">
+                        <Button Text="{Binding MyRecipeCount, StringFormat='Created by Me ({0})'}"
+                                Command="{Binding ShowCreatedTabCommand}"
+                                CornerRadius="12"
+                                FontSize="14">
+                            <Button.Triggers>
+                                <DataTrigger TargetType="Button" Binding="{Binding ShowingCreated}" Value="True">
+                                    <Setter Property="BackgroundColor" Value="{StaticResource Primary}"/>
+                                    <Setter Property="TextColor" Value="White"/>
+                                </DataTrigger>
+                                <DataTrigger TargetType="Button" Binding="{Binding ShowingCreated}" Value="False">
+                                    <Setter Property="BackgroundColor" Value="Transparent"/>
+                                    <Setter Property="TextColor" Value="{StaticResource TextSecondaryDark}"/>
+                                </DataTrigger>
+                            </Button.Triggers>
+                        </Button>
+
+                        <Button Grid.Column="1"
+                                Text="{Binding LikedRecipeCount, StringFormat='Liked ({0})'}"
+                                Command="{Binding ShowLikedTabCommand}"
+                                CornerRadius="12"
+                                FontSize="14">
+                            <Button.Triggers>
+                                <DataTrigger TargetType="Button" Binding="{Binding ShowingLiked}" Value="True">
+                                    <Setter Property="BackgroundColor" Value="{StaticResource FavoriteColor}"/>
+                                    <Setter Property="TextColor" Value="White"/>
+                                </DataTrigger>
+                                <DataTrigger TargetType="Button" Binding="{Binding ShowingLiked}" Value="False">
+                                    <Setter Property="BackgroundColor" Value="Transparent"/>
+                                    <Setter Property="TextColor" Value="{StaticResource TextSecondaryDark}"/>
+                                </DataTrigger>
+                            </Button.Triggers>
+                        </Button>
+                    </Grid>
+                </Border>
+
+                <!-- Empty State -->
+                <Border Style="{StaticResource CardStyle}"
+                        IsVisible="{Binding HasNoRecipes}"
+                        Padding="24,30">
+                    <VerticalStackLayout Spacing="10" HorizontalOptions="Center">
+                        <Border Padding="14"
+                                StrokeShape="RoundRectangle 18"
+                                StrokeThickness="0"
+                                HorizontalOptions="Center"
+                                Background="{StaticResource PrimarySoftDark}">
+                            <Label Text="{x:Static fonts:FluentUI.book_open_24_regular}"
+                                   FontFamily="{x:Static fonts:FluentUI.FontFamily}"
+                                   FontSize="30"
+                                   TextColor="{StaticResource PrimaryDark}"/>
+                        </Border>
+                        <Label Text="{Binding EmptyTitle}" Style="{StaticResource Title3}" HorizontalTextAlignment="Center"/>
+                        <Label Text="{Binding EmptySubtitle}"
+                               Style="{StaticResource Body2}"
+                               TextColor="{StaticResource TextSecondaryDark}"
+                               HorizontalTextAlignment="Center"/>
+                        <Button Text="+ Create Recipe"
+                                IsVisible="{Binding ShowingCreated}"
+                                Command="{Binding CreateRecipeCommand}"
+                                HorizontalOptions="Center"
+                                Margin="0,6,0,0"/>
+                    </VerticalStackLayout>
+                </Border>
+
+                <!-- Recipes List -->
+                <VerticalStackLayout BindableLayout.ItemsSource="{Binding DisplayedRecipes}" Spacing="14">
+                    <BindableLayout.ItemTemplate>
+                        <DataTemplate x:DataType="models:Recipe">
+                            <Border Style="{StaticResource CardStyle}" Padding="0">
+                                <Border.GestureRecognizers>
+                                    <TapGestureRecognizer
+                                        Command="{Binding NavigateToRecipeCommand, Source={RelativeSource AncestorType={x:Type pageModels:MyRecipesPageModel}}, x:DataType=pageModels:MyRecipesPageModel}"
+                                        CommandParameter="{Binding .}"/>
+                                </Border.GestureRecognizers>
+
+                                <VerticalStackLayout Spacing="0">
+                                    <!-- Optional Recipe Photo Cover -->
+                                    <Border IsVisible="{Binding HasImage}"
+                                            StrokeThickness="0"
+                                            StrokeShape="RoundRectangle 18,18,0,0"
+                                            Padding="0"
+                                            HeightRequest="180">
+                                        <Image Source="{Binding ImagePath}" Aspect="AspectFill"/>
+                                    </Border>
+
+                                    <VerticalStackLayout Padding="{OnIdiom 16, Desktop=20}" Spacing="10">
+                                        <Grid ColumnDefinitions="Auto,*,Auto" ColumnSpacing="12">
+                                            <Border Padding="10"
+                                                    IsVisible="{Binding HasNoImage}"
+                                                    StrokeShape="RoundRectangle 14"
+                                                    StrokeThickness="0"
+                                                    Background="{StaticResource PrimarySoftDark}"
+                                                    VerticalOptions="Start">
+                                                <Label Text="{Binding Icon}"
+                                                       FontFamily="{x:Static fonts:FluentUI.FontFamily}"
+                                                       FontSize="22"
+                                                       TextColor="{StaticResource PrimaryDark}"/>
+                                            </Border>
+
+                                            <VerticalStackLayout Grid.Column="1" Spacing="4" VerticalOptions="Center">
+                                                <Label Text="{Binding Name}" Style="{StaticResource Title3}"/>
+                                                <HorizontalStackLayout Spacing="8">
+                                                    <Border Padding="8,2" StrokeShape="RoundRectangle 8" StrokeThickness="0" Background="{Binding CategoryColorBrush}">
+                                                        <Label Text="{Binding CategoryTitle}" FontFamily="OpenSansSemibold" FontSize="11" TextColor="White"/>
+                                                    </Border>
+                                                    <Label Text="{Binding RatingDisplay}" FontFamily="OpenSansSemibold" FontSize="12" TextColor="#FBBF24" VerticalOptions="Center"/>
+                                                    <Label Text="{Binding AuthorDisplay}" Style="{StaticResource Caption2}" TextColor="{StaticResource TextMutedDark}" VerticalOptions="Center"/>
+                                                </HorizontalStackLayout>
+                                            </VerticalStackLayout>
+
+                                            <Button Grid.Column="2"
+                                                    Text="{x:Static fonts:FluentUI.heart_24_regular}"
+                                                    FontFamily="{x:Static fonts:FluentUI.FontFamily}"
+                                                    FontSize="22"
+                                                    Background="Transparent"
+                                                    Padding="6"
+                                                    VerticalOptions="Start"
+                                                    Command="{Binding ToggleFavoriteCommand, Source={RelativeSource AncestorType={x:Type pageModels:MyRecipesPageModel}}, x:DataType=pageModels:MyRecipesPageModel}"
+                                                    CommandParameter="{Binding .}">
+                                                <Button.Triggers>
+                                                    <DataTrigger TargetType="Button" Binding="{Binding IsFavorite}" Value="True">
+                                                        <Setter Property="TextColor" Value="{StaticResource FavoriteColor}"/>
+                                                    </DataTrigger>
+                                                    <DataTrigger TargetType="Button" Binding="{Binding IsFavorite}" Value="False">
+                                                        <Setter Property="TextColor" Value="{StaticResource Gray500}"/>
+                                                    </DataTrigger>
+                                                </Button.Triggers>
+                                            </Button>
+                                        </Grid>
+
+                                        <Label Text="{Binding Description}"
+                                               Style="{StaticResource Body2}"
+                                               TextColor="{StaticResource TextSecondaryDark}"
+                                               LineBreakMode="TailTruncation"
+                                               MaxLines="2"/>
+
+                                        <!-- Macro Strip -->
+                                        <Grid ColumnDefinitions="*,*,*,*" ColumnSpacing="8">
+                                            <Border Style="{StaticResource MacroPillBase}" Background="{StaticResource CaloriesSoftDark}">
+                                                <Label Text="{Binding CaloriesDisplay}" FontFamily="OpenSansSemibold" FontSize="12" HorizontalTextAlignment="Center" TextColor="{StaticResource CaloriesTextDark}"/>
+                                            </Border>
+                                            <Border Grid.Column="1" Style="{StaticResource MacroPillBase}" Background="{StaticResource ProteinSoftDark}">
+                                                <Label Text="{Binding ProteinDisplay}" FontFamily="OpenSansSemibold" FontSize="12" HorizontalTextAlignment="Center" TextColor="{StaticResource ProteinTextDark}"/>
+                                            </Border>
+                                            <Border Grid.Column="2" Style="{StaticResource MacroPillBase}" Background="{StaticResource CarbsSoftDark}">
+                                                <Label Text="{Binding CarbsDisplay}" FontFamily="OpenSansSemibold" FontSize="12" HorizontalTextAlignment="Center" TextColor="{StaticResource CarbsTextDark}"/>
+                                            </Border>
+                                            <Border Grid.Column="3" Style="{StaticResource MacroPillBase}" Background="{StaticResource FatSoftDark}">
+                                                <Label Text="{Binding FatDisplay}" FontFamily="OpenSansSemibold" FontSize="12" HorizontalTextAlignment="Center" TextColor="{StaticResource FatTextDark}"/>
+                                            </Border>
+                                        </Grid>
+
+                                        <!-- Wrapping Dietary Tags -->
+                                        <FlexLayout Direction="Row" Wrap="Wrap" AlignItems="Center" JustifyContent="Start"
+                                                    BindableLayout.ItemsSource="{Binding Tags}">
+                                            <BindableLayout.ItemTemplate>
+                                                <DataTemplate x:DataType="models:Tag">
+                                                    <controls:TagView Margin="0,0,6,6" />
+                                                </DataTemplate>
+                                            </BindableLayout.ItemTemplate>
+                                        </FlexLayout>
+
+                                        <BoxView HeightRequest="1" BackgroundColor="{StaticResource DarkBorder}"/>
+
+                                        <!-- Footer Actions: Discrete Shopping List & Log Today -->
+                                        <Grid ColumnDefinitions="*,Auto,Auto" ColumnSpacing="8">
+                                            <Label Text="{Binding TotalTimeDisplay}" Style="{StaticResource Caption2}" TextColor="{StaticResource TextSecondaryDark}" VerticalOptions="Center"/>
+
+                                            <Button Grid.Column="1"
+                                                    Text="+ Shopping List"
+                                                    Style="{StaticResource OutlineButton}"
+                                                    Padding="10,5"
+                                                    MinimumHeightRequest="32"
+                                                    FontSize="12"
+                                                    Command="{Binding AddToShoppingListCommand, Source={RelativeSource AncestorType={x:Type pageModels:MyRecipesPageModel}}, x:DataType=pageModels:MyRecipesPageModel}"
+                                                    CommandParameter="{Binding .}"/>
+
+                                            <Button Grid.Column="2"
+                                                    Text="+ Log Today"
+                                                    Style="{StaticResource SecondaryButton}"
+                                                    Padding="10,5"
+                                                    MinimumHeightRequest="32"
+                                                    FontSize="12"
+                                                    Command="{Binding LogRecipeTodayCommand, Source={RelativeSource AncestorType={x:Type pageModels:MyRecipesPageModel}}, x:DataType=pageModels:MyRecipesPageModel}"
+                                                    CommandParameter="{Binding .}"/>
+                                        </Grid>
+                                    </VerticalStackLayout>
+                                </VerticalStackLayout>
+                            </Border>
+                        </DataTemplate>
+                    </BindableLayout.ItemTemplate>
+                </VerticalStackLayout>
+
+                <BoxView HeightRequest="80" BackgroundColor="Transparent"/>
+            </VerticalStackLayout>
+        </ScrollView>
+
+        <controls:AddButton Command="{Binding CreateRecipeCommand}" SemanticProperties.Description="Create new recipe" />
+    </Grid>
+</ContentPage>

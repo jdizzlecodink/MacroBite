@@ -9,6 +9,7 @@ namespace MacroBite.Models
         public string Name { get; set; } = string.Empty;
         public string Description { get; set; } = string.Empty;
         public string Icon { get; set; } = string.Empty;
+        public string ImagePath { get; set; } = string.Empty;
         public string Author { get; set; } = "MacroBite Kitchen";
 
         public int PrepTimeMinutes { get; set; } = 10;
@@ -20,7 +21,17 @@ namespace MacroBite.Models
         public int Carbs { get; set; }
         public int Fat { get; set; }
 
+        [JsonIgnore]
         public bool IsFavorite { get; set; }
+
+        [JsonIgnore]
+        public int LikeCount { get; set; }
+
+        [JsonIgnore]
+        public double AverageRating { get; set; }
+
+        [JsonIgnore]
+        public int RatingCount { get; set; }
 
         [JsonIgnore]
         public int CategoryID { get; set; }
@@ -30,6 +41,20 @@ namespace MacroBite.Models
         public List<RecipeItem> Items { get; set; } = [];
 
         public List<Tag> Tags { get; set; } = [];
+
+        [JsonIgnore]
+        public bool HasImage => !string.IsNullOrWhiteSpace(ImagePath) && File.Exists(ImagePath);
+
+        [JsonIgnore]
+        public bool HasNoImage => !HasImage;
+
+        [JsonIgnore]
+        public bool HasRatings => RatingCount > 0;
+
+        [JsonIgnore]
+        public string RatingDisplay => RatingCount > 0
+            ? $"★ {AverageRating:0.0} ({RatingCount})"
+            : "No ratings";
 
         [JsonIgnore]
         public int TotalTimeMinutes => PrepTimeMinutes + CookTimeMinutes;
