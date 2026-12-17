@@ -4,45 +4,61 @@ using MacroBite.Models;
 
 namespace MacroBite.PageModels
 {
-    public partial class MainPageModel : ObservableObject, IProjectTaskPageModel
+    public partial class MainPageModel : ObservableObject, IRecipeItemPageModel
     {
         private bool _isNavigatedTo;
         private bool _dataLoaded;
-        private readonly ProjectRepository _projectRepository;
-        private readonly TaskRepository _taskRepository;
+        private readonly RecipeRepository _recipeRepository;
+        private readonly RecipeItemRepository _recipeItemRepository;
         private readonly CategoryRepository _categoryRepository;
         private readonly ModalErrorHandler _errorHandler;
         private readonly SeedDataService _seedDataService;
 
         [ObservableProperty]
-        private List<CategoryChartData> _todoCategoryData = [];
+        private List<CategoryChartData> _categoryData = [];
 
         [ObservableProperty]
-        private List<Brush> _todoCategoryColors = [];
+        private List<Brush> _categoryColors = [];
 
         [ObservableProperty]
-        private List<ProjectTask> _tasks = [];
+        private List<RecipeItem> _mealPrepItems = [];
 
         [ObservableProperty]
-        private List<Project> _projects = [];
+        private List<Recipe> _recipes = [];
 
         [ObservableProperty]
-        bool _isBusy;
+        private int _totalRecipes;
 
         [ObservableProperty]
-        bool _isRefreshing;
+        private int _favoriteCount;
+
+        [ObservableProperty]
+        private int _averageCalories;
+
+        [ObservableProperty]
+        private int _averageProtein;
+
+        [ObservableProperty]
+        private bool _isBusy;
+
+        [ObservableProperty]
+        private bool _isRefreshing;
 
         [ObservableProperty]
         private string _today = DateTime.Now.ToString("dddd, MMM d");
 
-        public bool HasCompletedTasks
-            => Tasks?.Any(t => t.IsCompleted) ?? false;
+        public bool HasCompletedItems
+            => MealPrepItems?.Any(i => i.IsCompleted) ?? false;
 
-        public MainPageModel(SeedDataService seedDataService, ProjectRepository projectRepository,
-            TaskRepository taskRepository, CategoryRepository categoryRepository, ModalErrorHandler errorHandler)
+        public MainPageModel(
+            SeedDataService seedDataService,
+            RecipeRepository recipeRepository,
+            RecipeItemRepository recipeItemRepository,
+            CategoryRepository categoryRepository,
+            ModalErrorHandler errorHandler)
         {
-            _projectRepository = projectRepository;
-            _taskRepository = taskRepository;
+            _recipeRepository = recipeRepository;
+            _recipeItemRepository = recipeItemRepository;
             _categoryRepository = categoryRepository;
             _errorHandler = errorHandler;
             _seedDataService = seedDataService;
@@ -54,7 +70,13 @@ namespace MacroBite.PageModels
             {
                 IsBusy = true;
 
-                Projects = await _projectRepository.ListAsync();
+                var recipes = await _recipeRepository.ListAsync();
+                Recipes = recipes;
+
+                TotalRecipes = recipes.Count;
+                FavoriteCount = recipes.Count(r => r.IsFavorite);
+                AverageCalories = recipes.Count > 0 ? (int)Math.Round(recipes.Average(r => r.Calories)) : 0;
+                AverageProtein = recipes.Count > 0 ? (int)Math.Round(recipes.Average(r => r.Protein)) : 0;
 
                 var chartData = new List<CategoryChartData>();
                 var chartColors = new List<Brush>();
@@ -62,36 +84,37 @@ namespace MacroBite.PageModels
                 var categories = await _categoryRepository.ListAsync();
                 foreach (var category in categories)
                 {
-                    chartColors.Add(category.ColorBrush);
-
-                    var ps = Projects.Where(p => p.CategoryID == category.ID).ToList();
-                    int tasksCount = ps.SelectMany(p => p.Tasks).Count();
-
-                    chartData.Add(new(category.Title, tasksCount));
+                    int recipeCount = recipes.Count(r => r.CategoryID == category.ID);
+                    if (recipeCount > 0)
+                    {
+                        chartColors.Add(category.ColorBrush);
+                        chartData.Add(new(category.Title, recipeCount));
+                    }
                 }
 
-                TodoCategoryData = chartData;
-                TodoCategoryColors = chartColors;
+                CategoryData = chartData;
+                CategoryColors = chartColors;
 
-                Tasks = await _taskRepository.ListAsync();
+                var allItems = await _recipeItemRepository.ListAsync();
+                MealPrepItems = allItems.Where(i => !i.IsStep).Take(12).ToList();
             }
             finally
             {
                 IsBusy = false;
-                OnPropertyChanged(nameof(HasCompletedTasks));
+                OnPropertyChanged(nameof(HasCompletedItems));
             }
         }
 
         private async Task InitData(SeedDataService seedDataService)
         {
-            bool isSeeded = Preferences.Default.ContainsKey("is_seeded");
+            bool isSeeded = Preferences.Default.ContainsKey(Constants.SeededPreferenceKey);
 
             if (!isSeeded)
             {
                 await seedDataService.LoadSeedDataAsync();
             }
 
-            Preferences.Default.Set("is_seeded", true);
+            Preferences.Default.Set(Constants.SeededPreferenceKey, true);
             await Refresh();
         }
 
@@ -130,7 +153,6 @@ namespace MacroBite.PageModels
                 _dataLoaded = true;
                 await Refresh();
             }
-            // This means we are being navigated to
             else if (!_isNavigatedTo)
             {
                 await Refresh();
@@ -138,37 +160,41 @@ namespace MacroBite.PageModels
         }
 
         [RelayCommand]
-        private Task TaskCompleted(ProjectTask task)
+        private Task ItemCompleted(RecipeItem item)
         {
-            OnPropertyChanged(nameof(HasCompletedTasks));
-            return _taskRepository.SaveItemAsync(task);
+            OnPropertyChanged(nameof(HasCompletedItems));
+            return _recipeItemRepository.SaveItemAsync(item);
         }
 
         [RelayCommand]
-        private Task AddTask()
-            => Shell.Current.GoToAsync($"task");
+        private Task AddRecipe()
+            => Shell.Current.GoToAsync("recipe");
 
         [RelayCommand]
-        private Task NavigateToProject(Project project)
-            => Shell.Current.GoToAsync($"project?id={project.ID}");
+        private Task BrowseAllRecipes()
+            => Shell.Current.GoToAsync("//recipes");
 
         [RelayCommand]
-        private Task NavigateToTask(ProjectTask task)
-            => Shell.Current.GoToAsync($"task?id={task.ID}");
+        private Task NavigateToRecipe(Recipe recipe)
+            => Shell.Current.GoToAsync($"recipe?id={recipe.ID}");
 
         [RelayCommand]
-        private async Task CleanTasks()
+        private Task NavigateToItem(RecipeItem item)
+            => Shell.Current.GoToAsync($"recipeitem?id={item.ID}");
+
+        [RelayCommand]
+        private async Task CleanCompletedItems()
         {
-            var completedTasks = Tasks.Where(t => t.IsCompleted).ToList();
-            foreach (var task in completedTasks)
+            var completedItems = MealPrepItems.Where(i => i.IsCompleted).ToList();
+            foreach (var item in completedItems)
             {
-                await _taskRepository.DeleteItemAsync(task);
-                Tasks.Remove(task);
+                item.IsCompleted = false;
+                await _recipeItemRepository.SaveItemAsync(item);
             }
 
-            OnPropertyChanged(nameof(HasCompletedTasks));
-            Tasks = new(Tasks);
-            await AppShell.DisplayToastAsync("All cleaned up!");
+            OnPropertyChanged(nameof(HasCompletedItems));
+            MealPrepItems = new(MealPrepItems);
+            await AppShell.DisplayToastAsync("Prep checklist reset!");
         }
     }
 }

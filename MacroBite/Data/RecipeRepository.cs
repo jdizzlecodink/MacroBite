@@ -1,0 +1,262 @@
+using MacroBite.Models;
+using Microsoft.Data.Sqlite;
+using Microsoft.Extensions.Logging;
+
+namespace MacroBite.Data
+{
+    /// <summary>
+    /// Repository class for managing healthy, macro-friendly recipes in the database.
+    /// </summary>
+    public class RecipeRepository
+    {
+        private bool _hasBeenInitialized = false;
+        private readonly ILogger _logger;
+        private readonly RecipeItemRepository _recipeItemRepository;
+        private readonly TagRepository _tagRepository;
+        private readonly CategoryRepository _categoryRepository;
+
+        public RecipeRepository(
+            RecipeItemRepository recipeItemRepository,
+            TagRepository tagRepository,
+            CategoryRepository categoryRepository,
+            ILogger<RecipeRepository> logger)
+        {
+            _recipeItemRepository = recipeItemRepository;
+            _tagRepository = tagRepository;
+            _categoryRepository = categoryRepository;
+            _logger = logger;
+        }
+
+        private async Task Init()
+        {
+            if (_hasBeenInitialized)
+                return;
+
+            await using var connection = new SqliteConnection(Constants.DatabasePath);
+            await connection.OpenAsync();
+
+            try
+            {
+                var createTableCmd = connection.CreateCommand();
+                createTableCmd.CommandText = @"
+            CREATE TABLE IF NOT EXISTS Recipe (
+                ID INTEGER PRIMARY KEY AUTOINCREMENT,
+                Name TEXT NOT NULL,
+                Description TEXT NOT NULL,
+                Icon TEXT NOT NULL,
+                Author TEXT NOT NULL DEFAULT 'MacroBite Kitchen',
+                PrepTimeMinutes INTEGER NOT NULL DEFAULT 10,
+                CookTimeMinutes INTEGER NOT NULL DEFAULT 15,
+                Servings INTEGER NOT NULL DEFAULT 2,
+                Calories INTEGER NOT NULL DEFAULT 0,
+                Protein INTEGER NOT NULL DEFAULT 0,
+                Carbs INTEGER NOT NULL DEFAULT 0,
+                Fat INTEGER NOT NULL DEFAULT 0,
+                IsFavorite INTEGER NOT NULL DEFAULT 0,
+                CategoryID INTEGER NOT NULL
+            );";
+                await createTableCmd.ExecuteNonQueryAsync();
+            }
+            catch (Exception e)
+            {
+                _logger.LogError(e, "Error creating Recipe table");
+                throw;
+            }
+
+            _hasBeenInitialized = true;
+        }
+
+        private static Recipe ReadRecipe(SqliteDataReader reader) => new()
+        {
+            ID = reader.GetInt32(0),
+            Name = reader.GetString(1),
+            Description = reader.GetString(2),
+            Icon = reader.GetString(3),
+            Author = reader.GetString(4),
+            PrepTimeMinutes = reader.GetInt32(5),
+            CookTimeMinutes = reader.GetInt32(6),
+            Servings = reader.GetInt32(7),
+            Calories = reader.GetInt32(8),
+            Protein = reader.GetInt32(9),
+            Carbs = reader.GetInt32(10),
+            Fat = reader.GetInt32(11),
+            IsFavorite = reader.GetBoolean(12),
+            CategoryID = reader.GetInt32(13)
+        };
+
+        public async Task<List<Recipe>> ListAsync()
+        {
+            await Init();
+            await using var connection = new SqliteConnection(Constants.DatabasePath);
+            await connection.OpenAsync();
+
+            var selectCmd = connection.CreateCommand();
+            selectCmd.CommandText = @"
+                SELECT ID, Name, Description, Icon, Author, PrepTimeMinutes, CookTimeMinutes,
+                       Servings, Calories, Protein, Carbs, Fat, IsFavorite, CategoryID
+                FROM Recipe";
+            var recipes = new List<Recipe>();
+
+            await using var reader = await selectCmd.ExecuteReaderAsync();
+            while (await reader.ReadAsync())
+            {
+                recipes.Add(ReadRecipe(reader));
+            }
+
+            var categories = (await _categoryRepository.ListAsync()).ToDictionary(c => c.ID);
+
+            foreach (var recipe in recipes)
+            {
+                if (categories.TryGetValue(recipe.CategoryID, out var category))
+                    recipe.Category = category;
+
+                recipe.Tags = await _tagRepository.ListAsync(recipe.ID);
+                recipe.Items = await _recipeItemRepository.ListAsync(recipe.ID);
+            }
+
+            return recipes;
+        }
+
+        public async Task<Recipe?> GetAsync(int id)
+        {
+            await Init();
+            await using var connection = new SqliteConnection(Constants.DatabasePath);
+            await connection.OpenAsync();
+
+            var selectCmd = connection.CreateCommand();
+            selectCmd.CommandText = @"
+                SELECT ID, Name, Description, Icon, Author, PrepTimeMinutes, CookTimeMinutes,
+                       Servings, Calories, Protein, Carbs, Fat, IsFavorite, CategoryID
+                FROM Recipe WHERE ID = @id";
+            selectCmd.Parameters.AddWithValue("@id", id);
+
+            Recipe? recipe = null;
+            await using var reader = await selectCmd.ExecuteReaderAsync();
+            if (await reader.ReadAsync())
+            {
+                recipe = ReadRecipe(reader);
+            }
+
+            if (recipe is not null)
+            {
+                recipe.Category = await _categoryRepository.GetAsync(recipe.CategoryID);
+                recipe.Tags = await _tagRepository.ListAsync(recipe.ID);
+                recipe.Items = await _recipeItemRepository.ListAsync(recipe.ID);
+            }
+
+            return recipe;
+        }
+
+        public async Task<int> SaveItemAsync(Recipe recipe)
+        {
+            await Init();
+            await using var connection = new SqliteConnection(Constants.DatabasePath);
+            await connection.OpenAsync();
+
+            var command = connection.CreateCommand();
+            if (recipe.ID != 0)
+            {
+                command.CommandText = @"
+                    UPDATE Recipe
+                    SET Name = @name,
+                        Description = @description,
+                        Icon = @icon,
+                        Author = @author,
+                        PrepTimeMinutes = @prepTime,
+                        CookTimeMinutes = @cookTime,
+                        Servings = @servings,
+                        Calories = @calories,
+                        Protein = @protein,
+                        Carbs = @carbs,
+                        Fat = @fat,
+                        IsFavorite = @isFavorite,
+                        CategoryID = @categoryId
+                    WHERE ID = @id";
+                command.Parameters.AddWithValue("@id", recipe.ID);
+            }
+            else
+            {
+                command.CommandText = @"
+                    INSERT INTO Recipe
+                        (Name, Description, Icon, Author, PrepTimeMinutes, CookTimeMinutes,
+                         Servings, Calories, Protein, Carbs, Fat, IsFavorite, CategoryID)
+                    VALUES
+                        (@name, @description, @icon, @author, @prepTime, @cookTime,
+                         @servings, @calories, @protein, @carbs, @fat, @isFavorite, @categoryId)";
+            }
+
+            command.Parameters.AddWithValue("@name", recipe.Name);
+            command.Parameters.AddWithValue("@description", recipe.Description);
+            command.Parameters.AddWithValue("@icon", recipe.Icon);
+            command.Parameters.AddWithValue("@author", string.IsNullOrWhiteSpace(recipe.Author) ? "MacroBite Kitchen" : recipe.Author);
+            command.Parameters.AddWithValue("@prepTime", recipe.PrepTimeMinutes);
+            command.Parameters.AddWithValue("@cookTime", recipe.CookTimeMinutes);
+            command.Parameters.AddWithValue("@servings", Math.Max(1, recipe.Servings));
+            command.Parameters.AddWithValue("@calories", recipe.Calories);
+            command.Parameters.AddWithValue("@protein", recipe.Protein);
+            command.Parameters.AddWithValue("@carbs", recipe.Carbs);
+            command.Parameters.AddWithValue("@fat", recipe.Fat);
+            command.Parameters.AddWithValue("@isFavorite", recipe.IsFavorite ? 1 : 0);
+            command.Parameters.AddWithValue("@categoryId", recipe.CategoryID);
+
+            var result = await command.ExecuteNonQueryAsync();
+
+            if (recipe.ID == 0)
+            {
+                var idCmd = connection.CreateCommand();
+                idCmd.CommandText = "SELECT last_insert_rowid()";
+                recipe.ID = Convert.ToInt32(await idCmd.ExecuteScalarAsync());
+            }
+
+            return result;
+        }
+
+        public async Task<int> ToggleFavoriteAsync(int recipeId, bool isFavorite)
+        {
+            await Init();
+            await using var connection = new SqliteConnection(Constants.DatabasePath);
+            await connection.OpenAsync();
+
+            var command = connection.CreateCommand();
+            command.CommandText = "UPDATE Recipe SET IsFavorite = @isFavorite WHERE ID = @id";
+            command.Parameters.AddWithValue("@isFavorite", isFavorite ? 1 : 0);
+            command.Parameters.AddWithValue("@id", recipeId);
+
+            return await command.ExecuteNonQueryAsync();
+        }
+
+        public async Task<int> DeleteItemAsync(Recipe recipe)
+        {
+            await Init();
+            await using var connection = new SqliteConnection(Constants.DatabasePath);
+            await connection.OpenAsync();
+
+            var deleteItemsCmd = connection.CreateCommand();
+            deleteItemsCmd.CommandText = "DELETE FROM RecipeItem WHERE RecipeID = @id";
+            deleteItemsCmd.Parameters.AddWithValue("@id", recipe.ID);
+            await deleteItemsCmd.ExecuteNonQueryAsync();
+
+            var deleteTagMapCmd = connection.CreateCommand();
+            deleteTagMapCmd.CommandText = "DELETE FROM RecipesTags WHERE RecipeID = @id";
+            deleteTagMapCmd.Parameters.AddWithValue("@id", recipe.ID);
+            await deleteTagMapCmd.ExecuteNonQueryAsync();
+
+            var command = connection.CreateCommand();
+            command.CommandText = "DELETE FROM Recipe WHERE ID = @id";
+            command.Parameters.AddWithValue("@id", recipe.ID);
+
+            return await command.ExecuteNonQueryAsync();
+        }
+
+        public async Task DropTableAsync()
+        {
+            await using var connection = new SqliteConnection(Constants.DatabasePath);
+            await connection.OpenAsync();
+
+            var command = connection.CreateCommand();
+            command.CommandText = "DROP TABLE IF EXISTS Recipe;";
+            await command.ExecuteNonQueryAsync();
+            _hasBeenInitialized = false;
+        }
+    }
+}

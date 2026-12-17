@@ -19,7 +19,10 @@ namespace MacroBite.PageModels
         [ObservableProperty]
         private ObservableCollection<Tag> _tags = [];
 
-        public ManageMetaPageModel(CategoryRepository categoryRepository, TagRepository tagRepository, SeedDataService seedDataService)
+        public ManageMetaPageModel(
+            CategoryRepository categoryRepository,
+            TagRepository tagRepository,
+            SeedDataService seedDataService)
         {
             _categoryRepository = categoryRepository;
             _tagRepository = tagRepository;
@@ -46,7 +49,7 @@ namespace MacroBite.PageModels
                 await _categoryRepository.SaveItemAsync(category);
             }
 
-            await AppShell.DisplayToastAsync("Categories saved");
+            await AppShell.DisplayToastAsync("Meal categories saved");
         }
 
         [RelayCommand]
@@ -54,16 +57,16 @@ namespace MacroBite.PageModels
         {
             Categories.Remove(category);
             await _categoryRepository.DeleteItemAsync(category);
-            await AppShell.DisplayToastAsync("Category deleted");
+            await AppShell.DisplayToastAsync("Meal category deleted");
         }
 
         [RelayCommand]
         private async Task AddCategory()
         {
-            var category = new Category();
+            var category = new Category { Title = "New Meal Type", Color = "#2E7D32" };
             Categories.Add(category);
             await _categoryRepository.SaveItemAsync(category);
-            await AppShell.DisplayToastAsync("Category added");
+            await AppShell.DisplayToastAsync("Meal category added");
         }
 
         [RelayCommand]
@@ -74,7 +77,7 @@ namespace MacroBite.PageModels
                 await _tagRepository.SaveItemAsync(tag);
             }
 
-            await AppShell.DisplayToastAsync("Tags saved");
+            await AppShell.DisplayToastAsync("Dietary tags saved");
         }
 
         [RelayCommand]
@@ -82,25 +85,26 @@ namespace MacroBite.PageModels
         {
             Tags.Remove(tag);
             await _tagRepository.DeleteItemAsync(tag);
-            await AppShell.DisplayToastAsync("Tag deleted");
+            await AppShell.DisplayToastAsync("Dietary tag deleted");
         }
 
         [RelayCommand]
         private async Task AddTag()
         {
-            var tag = new Tag();
+            var tag = new Tag { Title = "New Tag", Color = "#1E88E5" };
             Tags.Add(tag);
             await _tagRepository.SaveItemAsync(tag);
-            await AppShell.DisplayToastAsync("Tag added");
+            await AppShell.DisplayToastAsync("Dietary tag added");
         }
 
         [RelayCommand]
         private async Task Reset()
         {
-            Preferences.Default.Remove("is_seeded");
+            Preferences.Default.Remove(Constants.SeededPreferenceKey);
             await _seedDataService.LoadSeedDataAsync();
-            Preferences.Default.Set("is_seeded", true);
+            Preferences.Default.Set(Constants.SeededPreferenceKey, true);
             await Shell.Current.GoToAsync("//main");
+            await AppShell.DisplayToastAsync("Sample recipes restored!");
         }
     }
 }

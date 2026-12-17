@@ -44,12 +44,12 @@
     </ContentPage.Resources>
 
     <ContentPage.ToolbarItems>
-        <ToolbarItem Text="Reset App" Command="{Binding ResetCommand}" />
+        <ToolbarItem Text="Restore Sample Recipes" Command="{Binding ResetCommand}" />
     </ContentPage.ToolbarItems>
 
     <ScrollView>
         <VerticalStackLayout Spacing="{StaticResource LayoutSpacing}" Padding="{StaticResource LayoutPadding}">
-            <Label Text="Categories" Style="{StaticResource Title2}"/>
+            <Label Text="Meal Categories" Style="{StaticResource Title2}"/>
             <VerticalStackLayout Spacing="{StaticResource LayoutSpacing}"
                 BindableLayout.ItemsSource="{Binding Categories}">
                 <BindableLayout.ItemTemplate>
@@ -91,7 +91,7 @@
                     SemanticProperties.Description="Add" />
             </Grid>
 
-            <Label Text="Tags" Style="{StaticResource Title2}" />
+            <Label Text="Dietary Tags" Style="{StaticResource Title2}" />
             <VerticalStackLayout Spacing="{StaticResource LayoutSpacing}"
                 BindableLayout.ItemsSource="{Binding Tags}">
                 <BindableLayout.ItemTemplate>

@@ -1,60 +1,171 @@
 {
-    "Projects": [
+    "Recipes": [
         {
-            "Name": "Balance",
-            "Description": "Improve work-life balance.",
-            "Icon": "\uea28",
-            "Category": { "Title": "work", "Color": "#3068df" },
+            "Name": "Greek Yogurt Protein Pancakes",
+            "Description": "Fluffy, golden oat pancakes packed with whey protein and creamy Greek yogurt.",
+            "Icon": "\uf446",
+            "Author": "Chef Maya",
+            "PrepTimeMinutes": 5,
+            "CookTimeMinutes": 10,
+            "Servings": 2,
+            "Calories": 385,
+            "Protein": 34,
+            "Carbs": 42,
+            "Fat": 9,
+            "IsFavorite": true,
+            "Category": { "Title": "Breakfast", "Color": "#2E7D32" },
             "Tags": [
-                { "Title": "work", "Color": "#3068df" }
+                { "Title": "High Protein", "Color": "#1E88E5" },
+                { "Title": "Vegetarian", "Color": "#43A047" },
+                { "Title": "Quick & Easy", "Color": "#FB8C00" }
             ],
-            "Tasks": [
-                { "Title": "Survey Employees", "IsCompleted": false },
-                { "Title": "Analyze Survey Results", "IsCompleted": false },
-                { "Title": "Develop Action Plan", "IsCompleted": false }
+            "Items": [
+                { "Title": "1/2 cup rolled oats (blended into flour)", "IsCompleted": false, "IsStep": false },
+                { "Title": "1/2 cup 0% plain Greek yogurt", "IsCompleted": false, "IsStep": false },
+                { "Title": "1 large egg + 2 egg whites", "IsCompleted": false, "IsStep": false },
+                { "Title": "1 scoop vanilla whey protein powder", "IsCompleted": false, "IsStep": false },
+                { "Title": "1/2 tsp baking powder & cinnamon", "IsCompleted": false, "IsStep": false },
+                { "Title": "Blend all ingredients until smooth and let batter rest 2 minutes", "IsCompleted": false, "IsStep": true },
+                { "Title": "Cook 2-3 minutes per side on a lightly greased skillet over medium heat", "IsCompleted": false, "IsStep": true }
             ]
         },
         {
-            "Name": "Personal",
-            "Description": "Learn to speak another language.",
-            "Icon": "\uf8fe",
-            "Category": { "Title": "education", "Color": "#8800FF" },
+            "Name": "Lemon Herb Chicken & Quinoa Bowl",
+            "Description": "Juicy citrus-marinated chicken breast served over fluffy quinoa, crisp cucumber, and baby spinach.",
+            "Icon": "\uef19",
+            "Author": "Alex Fitness",
+            "PrepTimeMinutes": 10,
+            "CookTimeMinutes": 18,
+            "Servings": 2,
+            "Calories": 460,
+            "Protein": 48,
+            "Carbs": 39,
+            "Fat": 12,
+            "IsFavorite": true,
+            "Category": { "Title": "Lunch", "Color": "#1E88E5" },
             "Tags": [
-                { "Title": "personal", "Color": "#FF4500" }
+                { "Title": "High Protein", "Color": "#1E88E5" },
+                { "Title": "Meal Prep", "Color": "#8E24AA" },
+                { "Title": "Gluten-Free", "Color": "#00897B" }
             ],
-            "Tasks": [
-                { "Title": "Read a Book", "IsCompleted": false },
-                { "Title": "Attend a Workshop", "IsCompleted": false },
-                { "Title": "Practice a Hobby", "IsCompleted": false }
+            "Items": [
+                { "Title": "350g boneless skinless chicken breast", "IsCompleted": false, "IsStep": false },
+                { "Title": "1 cup cooked tri-color quinoa", "IsCompleted": false, "IsStep": false },
+                { "Title": "2 cups fresh baby spinach & cherry tomatoes", "IsCompleted": false, "IsStep": false },
+                { "Title": "1 tbsp olive oil, lemon juice, garlic & dried oregano", "IsCompleted": false, "IsStep": false },
+                { "Title": "Toss chicken in lemon herb marinade for 10 minutes", "IsCompleted": false, "IsStep": true },
+                { "Title": "Grill or pan-sear chicken 6-7 min per side until internal temp reaches 165°F", "IsCompleted": false, "IsStep": true },
+                { "Title": "Slice chicken and layer over warm quinoa and fresh greens", "IsCompleted": false, "IsStep": true }
             ]
         },
         {
-            "Name": "Fitness",
-            "Description": "Promote health and fitness activities",
-            "Icon": "\uf837",
-            "Category": { "Title": "self", "Color": "#FF3300" },
+            "Name": "Garlic Baked Salmon & Asparagus",
+            "Description": "Omega-3 rich wild salmon fillet roasted on a single sheet pan with tender lemon garlic asparagus.",
+            "Icon": "\uef00",
+            "Author": "Jordan Eats",
+            "PrepTimeMinutes": 8,
+            "CookTimeMinutes": 14,
+            "Servings": 2,
+            "Calories": 420,
+            "Protein": 41,
+            "Carbs": 11,
+            "Fat": 23,
+            "IsFavorite": false,
+            "Category": { "Title": "Dinner", "Color": "#E53935" },
             "Tags": [
-                { "Title": "health", "Color": "#32CD32" }
+                { "Title": "Keto", "Color": "#D81B60" },
+                { "Title": "Low Carb", "Color": "#5E35B1" },
+                { "Title": "Gluten-Free", "Color": "#00897B" }
             ],
-            "Tasks": [
-                { "Title": "Morning Yoga", "IsCompleted": false },
-                { "Title": "Evening Run", "IsCompleted": false },
-                { "Title": "Healthy Cooking Class", "IsCompleted": false }
+            "Items": [
+                { "Title": "2 wild salmon fillets (6 oz each)", "IsCompleted": false, "IsStep": false },
+                { "Title": "1 bunch fresh asparagus, woody ends trimmed", "IsCompleted": false, "IsStep": false },
+                { "Title": "1 tbsp extra virgin olive oil & 2 cloves minced garlic", "IsCompleted": false, "IsStep": false },
+                { "Title": "Fresh dill, lemon slices, sea salt & cracked pepper", "IsCompleted": false, "IsStep": false },
+                { "Title": "Preheat oven to 400°F and arrange salmon and asparagus on a lined baking sheet", "IsCompleted": false, "IsStep": true },
+                { "Title": "Drizzle with garlic olive oil, top with lemon slices, and bake 12-14 minutes", "IsCompleted": false, "IsStep": true }
             ]
         },
         {
-            "Name": "Family and Friends",
-            "Description": "Strengthen relationships with family and friends.",
-            "Icon": "\uf5a9",
-            "Category": { "Title": "relationships", "Color": "#FF9900" },
+            "Name": "Mediterranean Turkey Lettuce Wraps",
+            "Description": "Savory spiced lean ground turkey tucked into crunchy romaine boats with tzatziki drizzle.",
+            "Icon": "\ueee9",
+            "Author": "Samira Kitchen",
+            "PrepTimeMinutes": 10,
+            "CookTimeMinutes": 12,
+            "Servings": 3,
+            "Calories": 310,
+            "Protein": 36,
+            "Carbs": 14,
+            "Fat": 11,
+            "IsFavorite": false,
+            "Category": { "Title": "Lunch", "Color": "#1E88E5" },
             "Tags": [
-                { "Title": "family", "Color": "#1E90FF" },
-                { "Title": "friends", "Color": "#FF69B4" }
+                { "Title": "High Protein", "Color": "#1E88E5" },
+                { "Title": "Low Carb", "Color": "#5E35B1" },
+                { "Title": "Quick & Easy", "Color": "#FB8C00" }
             ],
-            "Tasks": [
-                { "Title": "Plan a Family Reunion", "IsCompleted": false },
-                { "Title": "Organize a Friends' Get-together", "IsCompleted": false },
-                { "Title": "Weekly Phone Calls", "IsCompleted": false }
+            "Items": [
+                { "Title": "450g 93% lean ground turkey", "IsCompleted": false, "IsStep": false },
+                { "Title": "6 crisp romaine lettuce leaves", "IsCompleted": false, "IsStep": false },
+                { "Title": "1/2 cup diced cucumber & red onion", "IsCompleted": false, "IsStep": false },
+                { "Title": "3 tbsp Greek yogurt tzatziki sauce", "IsCompleted": false, "IsStep": false },
+                { "Title": "Brown ground turkey with cumin, paprika, salt and garlic until cooked through", "IsCompleted": false, "IsStep": true },
+                { "Title": "Spoon warm turkey into lettuce boats, add veggies, and finish with tzatziki", "IsCompleted": false, "IsStep": true }
+            ]
+        },
+        {
+            "Name": "Berry Chia Whey Smoothie",
+            "Description": "Antioxidant-rich post-workout smoothie blending wild berries, chia seeds, and creamy whey isolate.",
+            "Icon": "\ue589",
+            "Author": "MacroBite Kitchen",
+            "PrepTimeMinutes": 5,
+            "CookTimeMinutes": 0,
+            "Servings": 1,
+            "Calories": 265,
+            "Protein": 30,
+            "Carbs": 24,
+            "Fat": 6,
+            "IsFavorite": true,
+            "Category": { "Title": "Snack", "Color": "#FB8C00" },
+            "Tags": [
+                { "Title": "High Protein", "Color": "#1E88E5" },
+                { "Title": "Quick & Easy", "Color": "#FB8C00" },
+                { "Title": "Gluten-Free", "Color": "#00897B" }
+            ],
+            "Items": [
+                { "Title": "1 cup frozen mixed berries", "IsCompleted": false, "IsStep": false },
+                { "Title": "1 scoop vanilla whey protein isolate", "IsCompleted": false, "IsStep": false },
+                { "Title": "1 cup unsweetened almond milk", "IsCompleted": false, "IsStep": false },
+                { "Title": "1 tbsp chia seeds", "IsCompleted": false, "IsStep": false },
+                { "Title": "Blend on high for 45 seconds until thick and velvety", "IsCompleted": false, "IsStep": true }
+            ]
+        },
+        {
+            "Name": "Dark Chocolate Protein Mousse",
+            "Description": "Rich, guilt-free chocolate mousse whipped from Greek yogurt, cocoa powder, and casein protein.",
+            "Icon": "\ue668",
+            "Author": "Chef Maya",
+            "PrepTimeMinutes": 5,
+            "CookTimeMinutes": 0,
+            "Servings": 1,
+            "Calories": 215,
+            "Protein": 28,
+            "Carbs": 16,
+            "Fat": 4,
+            "IsFavorite": false,
+            "Category": { "Title": "Dessert", "Color": "#8E24AA" },
+            "Tags": [
+                { "Title": "High Protein", "Color": "#1E88E5" },
+                { "Title": "Vegetarian", "Color": "#43A047" },
+                { "Title": "Quick & Easy", "Color": "#FB8C00" }
+            ],
+            "Items": [
+                { "Title": "3/4 cup non-fat plain Greek yogurt", "IsCompleted": false, "IsStep": false },
+                { "Title": "1/2 scoop chocolate protein powder", "IsCompleted": false, "IsStep": false },
+                { "Title": "1 tbsp unsweetened dark cocoa powder", "IsCompleted": false, "IsStep": false },
+                { "Title": "1 tsp maple syrup or stevia + pinch of sea salt", "IsCompleted": false, "IsStep": false },
+                { "Title": "Whisk vigorously until fluffy and chill 10 minutes before serving", "IsCompleted": false, "IsStep": true }
             ]
         }
     ]

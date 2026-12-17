@@ -3,9 +3,9 @@ using MacroBite.Models;
 
 namespace MacroBite.PageModels
 {
-    public interface IProjectTaskPageModel
+    public interface IRecipeItemPageModel
     {
-        IAsyncRelayCommand<ProjectTask> NavigateToTaskCommand { get; }
+        IAsyncRelayCommand<RecipeItem> NavigateToItemCommand { get; }
         bool IsBusy { get; }
     }
 }

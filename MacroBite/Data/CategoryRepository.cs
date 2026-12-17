@@ -110,6 +110,33 @@ namespace MacroBite.Data
         }
 
         /// <summary>
+        /// Retrieves a specific category by its title (case-insensitive).
+        /// </summary>
+        public async Task<Category?> GetByTitleAsync(string title)
+        {
+            await Init();
+            await using var connection = new SqliteConnection(Constants.DatabasePath);
+            await connection.OpenAsync();
+
+            var selectCmd = connection.CreateCommand();
+            selectCmd.CommandText = "SELECT * FROM Category WHERE LOWER(Title) = LOWER(@title) LIMIT 1";
+            selectCmd.Parameters.AddWithValue("@title", title);
+
+            await using var reader = await selectCmd.ExecuteReaderAsync();
+            if (await reader.ReadAsync())
+            {
+                return new Category
+                {
+                    ID = reader.GetInt32(0),
+                    Title = reader.GetString(1),
+                    Color = reader.GetString(2)
+                };
+            }
+
+            return null;
+        }
+
+        /// <summary>
         /// Saves a category to the database. If the category ID is 0, a new category is created; otherwise, the existing category is updated.
         /// </summary>
         /// <param name="item">The category to save.</param>

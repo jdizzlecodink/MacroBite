@@ -1,0 +1,300 @@
+<?xml version="1.0" encoding="utf-8" ?>
+<ContentPage xmlns="http://schemas.microsoft.com/dotnet/2021/maui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2009/xaml"
+             xmlns:pageModels="clr-namespace:MacroBite.PageModels"
+             xmlns:models="clr-namespace:MacroBite.Models"
+             xmlns:sf="clr-namespace:Syncfusion.Maui.Toolkit.TextInputLayout;assembly=Syncfusion.Maui.Toolkit"
+             xmlns:chart="clr-namespace:Syncfusion.Maui.Toolkit.Charts;assembly=Syncfusion.Maui.Toolkit"
+             xmlns:controls="clr-namespace:MacroBite.Pages.Controls"
+             xmlns:fonts="clr-namespace:Fonts"
+             x:Class="MacroBite.Pages.RecipeDetailPage"
+             x:DataType="pageModels:RecipeDetailPageModel"
+             Title="Recipe">
+
+    <ContentPage.Resources>
+        <DataTemplate x:Key="NormalTagTemplate" x:DataType="models:Tag">
+            <Border StrokeShape="RoundRectangle 22"
+                    HeightRequest="42"
+                    StrokeThickness="0"
+                    Background="{AppThemeBinding Light={StaticResource LightSecondaryBackground}, Dark={StaticResource DarkSecondaryBackground}}"
+                    Padding="16,0"
+                    SemanticProperties.Description="{Binding Title}">
+                <Border.GestureRecognizers>
+                    <TapGestureRecognizer Command="{Binding ToggleTagCommand, Source={RelativeSource AncestorType={x:Type pageModels:RecipeDetailPageModel}}, x:DataType=pageModels:RecipeDetailPageModel}" CommandParameter="{Binding .}"/>
+                </Border.GestureRecognizers>
+                <Label Text="{Binding Title}"
+                       TextColor="{AppThemeBinding Light={StaticResource DarkOnLightBackground}, Dark={StaticResource LightOnDarkBackground}}"
+                       FontSize="{OnIdiom 15, Desktop=16}"
+                       VerticalOptions="Center"
+                       VerticalTextAlignment="Center"/>
+            </Border>
+        </DataTemplate>
+
+        <DataTemplate x:Key="SelectedTagTemplate" x:DataType="models:Tag">
+            <Border StrokeShape="RoundRectangle 22"
+                    HeightRequest="42"
+                    StrokeThickness="0"
+                    Background="{Binding DisplayColor}"
+                    Padding="16,0"
+                    SemanticProperties.Description="{Binding Title}">
+                <Border.GestureRecognizers>
+                    <TapGestureRecognizer Command="{Binding ToggleTagCommand, Source={RelativeSource AncestorType={x:Type pageModels:RecipeDetailPageModel}}, x:DataType=pageModels:RecipeDetailPageModel}" CommandParameter="{Binding .}"/>
+                </Border.GestureRecognizers>
+                <Label Text="{Binding Title}"
+                       TextColor="White"
+                       FontAttributes="Bold"
+                       FontSize="{OnIdiom 15, Desktop=16}"
+                       VerticalOptions="Center"
+                       VerticalTextAlignment="Center"/>
+            </Border>
+        </DataTemplate>
+
+        <controls:ChipDataTemplateSelector
+            x:Key="ChipDataTemplateSelector"
+            NormalTagTemplate="{StaticResource NormalTagTemplate}"
+            SelectedTagTemplate="{StaticResource SelectedTagTemplate}"/>
+    </ContentPage.Resources>
+
+    <ContentPage.ToolbarItems>
+        <ToolbarItem
+            Text="{Binding FavoriteLabel}"
+            Command="{Binding ToggleFavoriteCommand}"
+            Order="Primary"
+            Priority="0"
+            IconImageSource="{StaticResource IconFavorite}" />
+        <ToolbarItem
+            Text="Share"
+            Command="{Binding ShareRecipeCommand}"
+            Order="Primary"
+            Priority="1"
+            IconImageSource="{StaticResource IconShare}" />
+        <ToolbarItem
+            Text="Delete"
+            Command="{Binding DeleteCommand}"
+            Order="Primary"
+            Priority="2"
+            IconImageSource="{StaticResource IconDelete}" />
+    </ContentPage.ToolbarItems>
+
+    <Grid>
+        <ScrollView>
+            <VerticalStackLayout Padding="{StaticResource LayoutPadding}" Spacing="14">
+
+                <!-- Live Macro Breakdown Chart -->
+                <Border Style="{StaticResource CardStyle}">
+                    <VerticalStackLayout Spacing="8">
+                        <Grid ColumnDefinitions="*,Auto">
+                            <Label Text="Macro Breakdown" Style="{StaticResource Title3}" VerticalOptions="Center"/>
+                            <Border Grid.Column="1" Padding="10,4" StrokeShape="RoundRectangle 12" Background="{StaticResource CaloriesBrush}">
+                                <Label Text="{Binding Calories, StringFormat='{0} kcal / serving'}" FontSize="13" FontAttributes="Bold" TextColor="White"/>
+                            </Border>
+                        </Grid>
+
+                        <chart:SfCircularChart HeightRequest="190">
+                            <chart:SfCircularChart.Legend>
+                                <controls:LegendExt Placement="Right">
+                                    <chart:ChartLegend.LabelStyle>
+                                        <chart:ChartLegendLabelStyle
+                                            TextColor="{AppThemeBinding Light={StaticResource DarkOnLightBackground}, Dark={StaticResource LightOnDarkBackground}}"
+                                            FontSize="14"
+                                            Margin="4"/>
+                                    </chart:ChartLegend.LabelStyle>
+                                </controls:LegendExt>
+                            </chart:SfCircularChart.Legend>
+                            <chart:DoughnutSeries
+                                ItemsSource="{Binding MacroChartData}"
+                                PaletteBrushes="{Binding MacroChartColors}"
+                                XBindingPath="Macro"
+                                YBindingPath="Calories"
+                                InnerRadius="0.58"
+                                EnableTooltip="True"/>
+                        </chart:SfCircularChart>
+
+                        <Label Text="{Binding MacroSplitSummary}" Style="{StaticResource Caption1}" TextColor="{StaticResource Gray400}" HorizontalTextAlignment="Center"/>
+                    </VerticalStackLayout>
+                </Border>
+
+                <!-- Recipe Basic Details -->
+                <sf:SfTextInputLayout Hint="Recipe Name">
+                    <Entry Text="{Binding Name}" />
+                </sf:SfTextInputLayout>
+
+                <sf:SfTextInputLayout Hint="Description">
+                    <Editor Text="{Binding Description}" AutoSize="TextChanges" MinimumHeightRequest="64" />
+                </sf:SfTextInputLayout>
+
+                <Grid ColumnDefinitions="*,*" ColumnSpacing="12">
+                    <sf:SfTextInputLayout Hint="Author / Chef">
+                        <Entry Text="{Binding Author}" />
+                    </sf:SfTextInputLayout>
+
+                    <sf:SfTextInputLayout Grid.Column="1" Hint="Meal Type">
+                        <Picker
+                            ItemsSource="{Binding Categories}"
+                            SelectedItem="{Binding Category}"
+                            SelectedIndex="{Binding CategoryIndex}" />
+                    </sf:SfTextInputLayout>
+                </Grid>
+
+                <!-- Macro Nutrition Inputs -->
+                <Grid ColumnDefinitions="*,Auto">
+                    <Label Text="Macros (per serving)" Style="{StaticResource Title2}" VerticalOptions="Center"/>
+                    <Button Grid.Column="1"
+                            Text="Calc kcal"
+                            Command="{Binding AutoCalculateCaloriesCommand}"
+                            BackgroundColor="{StaticResource Secondary}"
+                            TextColor="{StaticResource Tertiary}"
+                            FontSize="13"
+                            Padding="12,6"
+                            CornerRadius="12"/>
+                </Grid>
+
+                <Grid ColumnDefinitions="*,*,*,*" ColumnSpacing="8">
+                    <sf:SfTextInputLayout Hint="Calories">
+                        <Entry Text="{Binding Calories}" Keyboard="Numeric" />
+                    </sf:SfTextInputLayout>
+                    <sf:SfTextInputLayout Grid.Column="1" Hint="Protein (g)">
+                        <Entry Text="{Binding Protein}" Keyboard="Numeric" />
+                    </sf:SfTextInputLayout>
+                    <sf:SfTextInputLayout Grid.Column="2" Hint="Carbs (g)">
+                        <Entry Text="{Binding Carbs}" Keyboard="Numeric" />
+                    </sf:SfTextInputLayout>
+                    <sf:SfTextInputLayout Grid.Column="3" Hint="Fat (g)">
+                        <Entry Text="{Binding Fat}" Keyboard="Numeric" />
+                    </sf:SfTextInputLayout>
+                </Grid>
+
+                <!-- Prep, Cook, Servings -->
+                <Grid ColumnDefinitions="*,*,*" ColumnSpacing="8">
+                    <sf:SfTextInputLayout Hint="Prep (min)">
+                        <Entry Text="{Binding PrepTimeMinutes}" Keyboard="Numeric" />
+                    </sf:SfTextInputLayout>
+                    <sf:SfTextInputLayout Grid.Column="1" Hint="Cook (min)">
+                        <Entry Text="{Binding CookTimeMinutes}" Keyboard="Numeric" />
+                    </sf:SfTextInputLayout>
+                    <sf:SfTextInputLayout Grid.Column="2" Hint="Servings">
+                        <Entry Text="{Binding Servings}" Keyboard="Numeric" />
+                    </sf:SfTextInputLayout>
+                </Grid>
+
+                <!-- Dish Icon Picker -->
+                <Label Text="Dish Icon" Style="{StaticResource Title2}"/>
+                <CollectionView
+                    HeightRequest="48"
+                    SelectionMode="Single"
+                    SelectedItem="{Binding Icon}"
+                    ItemsSource="{Binding Icons}">
+                    <CollectionView.ItemTemplate>
+                        <DataTemplate x:DataType="models:IconData">
+                            <Grid RowDefinitions="Auto,4" RowSpacing="4" Padding="6,0">
+                                <VisualStateManager.VisualStateGroups>
+                                    <VisualStateGroup x:Name="CommonStates">
+                                        <VisualState x:Name="Normal">
+                                            <VisualState.Setters>
+                                                <Setter Property="BackgroundColor" Value="Transparent"/>
+                                                <Setter TargetName="SelectedIndicator" Property="BoxView.IsVisible" Value="False"/>
+                                            </VisualState.Setters>
+                                        </VisualState>
+                                        <VisualState x:Name="Selected">
+                                            <VisualState.Setters>
+                                                <Setter Property="BackgroundColor" Value="Transparent"/>
+                                                <Setter Property="Background" Value="Transparent"/>
+                                                <Setter TargetName="SelectedIndicator" Property="BoxView.IsVisible" Value="True"/>
+                                            </VisualState.Setters>
+                                        </VisualState>
+                                    </VisualStateGroup>
+                                </VisualStateManager.VisualStateGroups>
+
+                                <Label
+                                    Text="{Binding Icon}"
+                                    FontFamily="{x:Static fonts:FluentUI.FontFamily}"
+                                    FontSize="26"
+                                    VerticalOptions="Center"
+                                    HorizontalOptions="Center"
+                                    SemanticProperties.Description="{Binding Description}"
+                                    TextColor="{AppThemeBinding Light={StaticResource DarkOnLightBackground}, Dark={StaticResource LightOnDarkBackground}}"/>
+                                <BoxView x:Name="SelectedIndicator" Color="{StaticResource Primary}" HeightRequest="4" HorizontalOptions="Fill" Grid.Row="1"/>
+                            </Grid>
+                        </DataTemplate>
+                    </CollectionView.ItemTemplate>
+                    <CollectionView.ItemsLayout>
+                        <LinearItemsLayout Orientation="Horizontal" ItemSpacing="12"/>
+                    </CollectionView.ItemsLayout>
+                </CollectionView>
+
+                <!-- Dietary Tags -->
+                <Label Text="Dietary Tags" Style="{StaticResource Title2}"/>
+                <ScrollView Orientation="Horizontal">
+                    <HorizontalStackLayout
+                        Spacing="10"
+                        HeightRequest="46"
+                        BindableLayout.ItemsSource="{Binding AllTags}"
+                        BindableLayout.ItemTemplateSelector="{StaticResource ChipDataTemplateSelector}"/>
+                </ScrollView>
+
+                <Button Text="Save Recipe"
+                        HeightRequest="{OnIdiom 48, Desktop=56}"
+                        Command="{Binding SaveCommand}" />
+
+                <!-- Ingredients Section -->
+                <Grid ColumnDefinitions="*,Auto,Auto" HeightRequest="44" Margin="0,8,0,0">
+                    <Label Text="Ingredients" Style="{StaticResource Title2}" VerticalOptions="Center"/>
+                    <ImageButton Grid.Column="1"
+                                 Source="{StaticResource IconClean}"
+                                 VerticalOptions="Center"
+                                 Aspect="Center"
+                                 HeightRequest="40"
+                                 WidthRequest="40"
+                                 IsVisible="{Binding HasCompletedItems}"
+                                 Command="{Binding CleanCompletedItemsCommand}"
+                                 SemanticProperties.Description="Reset checked items"/>
+                    <Button Grid.Column="2"
+                            Text="+ Ingredient"
+                            Command="{Binding AddIngredientCommand}"
+                            BackgroundColor="{StaticResource Primary}"
+                            TextColor="White"
+                            FontSize="13"
+                            Padding="12,6"
+                            CornerRadius="12"
+                            VerticalOptions="Center"/>
+                </Grid>
+
+                <VerticalStackLayout
+                    Spacing="10"
+                    BindableLayout.ItemsSource="{Binding Ingredients}">
+                    <BindableLayout.ItemTemplate>
+                        <DataTemplate>
+                            <controls:RecipeItemView ItemCompletedCommand="{Binding ItemCompletedCommand, Source={RelativeSource AncestorType={x:Type pageModels:RecipeDetailPageModel}}, x:DataType=pageModels:RecipeDetailPageModel}" />
+                        </DataTemplate>
+                    </BindableLayout.ItemTemplate>
+                </VerticalStackLayout>
+
+                <!-- Cooking Steps Section -->
+                <Grid ColumnDefinitions="*,Auto" HeightRequest="44" Margin="0,8,0,0">
+                    <Label Text="Cooking Instructions" Style="{StaticResource Title2}" VerticalOptions="Center"/>
+                    <Button Grid.Column="1"
+                            Text="+ Step"
+                            Command="{Binding AddStepCommand}"
+                            BackgroundColor="{StaticResource Primary}"
+                            TextColor="White"
+                            FontSize="13"
+                            Padding="12,6"
+                            CornerRadius="12"
+                            VerticalOptions="Center"/>
+                </Grid>
+
+                <VerticalStackLayout
+                    Spacing="10"
+                    BindableLayout.ItemsSource="{Binding Steps}">
+                    <BindableLayout.ItemTemplate>
+                        <DataTemplate>
+                            <controls:RecipeItemView ItemCompletedCommand="{Binding ItemCompletedCommand, Source={RelativeSource AncestorType={x:Type pageModels:RecipeDetailPageModel}}, x:DataType=pageModels:RecipeDetailPageModel}" />
+                        </DataTemplate>
+                    </BindableLayout.ItemTemplate>
+                </VerticalStackLayout>
+
+                <BoxView HeightRequest="40" BackgroundColor="Transparent"/>
+            </VerticalStackLayout>
+        </ScrollView>
+    </Grid>
+</ContentPage>

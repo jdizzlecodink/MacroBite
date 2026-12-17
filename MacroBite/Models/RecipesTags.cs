@@ -1,9 +1,9 @@
 namespace MacroBite.Models
 {
-    public class ProjectsTags
+    public class RecipesTags
     {
         public int ID { get; set; }
-        public int ProjectID { get; set; }
+        public int RecipeID { get; set; }
         public int TagID { get; set; }
     }
 }

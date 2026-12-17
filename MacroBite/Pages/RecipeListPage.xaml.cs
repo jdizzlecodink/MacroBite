@@ -1,8 +1,8 @@
 namespace MacroBite.Pages
 {
-    public partial class ProjectListPage : ContentPage
+    public partial class RecipeListPage : ContentPage
     {
-        public ProjectListPage(ProjectListPageModel model)
+        public RecipeListPage(RecipeListPageModel model)
         {
             BindingContext = model;
             InitializeComponent();

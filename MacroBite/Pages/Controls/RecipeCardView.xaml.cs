@@ -1,8 +1,8 @@
 namespace MacroBite.Pages.Controls
 {
-    public partial class ProjectCardView
+    public partial class RecipeCardView
     {
-        public ProjectCardView()
+        public RecipeCardView()
         {
             InitializeComponent();
         }

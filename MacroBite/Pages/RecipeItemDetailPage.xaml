@@ -1,0 +1,60 @@
+<?xml version="1.0" encoding="utf-8" ?>
+<ContentPage xmlns="http://schemas.microsoft.com/dotnet/2021/maui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2009/xaml"
+             xmlns:sf="clr-namespace:Syncfusion.Maui.Toolkit.TextInputLayout;assembly=Syncfusion.Maui.Toolkit"
+             xmlns:pageModel="clr-namespace:MacroBite.PageModels"
+             xmlns:models="clr-namespace:MacroBite.Models"
+             x:DataType="pageModel:RecipeItemDetailPageModel"
+             x:Class="MacroBite.Pages.RecipeItemDetailPage"
+             Title="{Binding PageTitle}">
+
+    <ContentPage.ToolbarItems>
+        <ToolbarItem
+            Text="Delete"
+            Command="{Binding DeleteCommand}"
+            Order="Primary"
+            Priority="0"
+            IconImageSource="{StaticResource IconDelete}"
+            SemanticProperties.Description="Delete" />
+    </ContentPage.ToolbarItems>
+
+    <Grid>
+        <ScrollView>
+            <VerticalStackLayout Spacing="14" Padding="{StaticResource LayoutPadding}">
+                <sf:SfTextInputLayout Hint="{Binding InputHint}">
+                    <Editor
+                        Text="{Binding Title}"
+                        AutoSize="TextChanges"
+                        MinimumHeightRequest="64"
+                        SemanticProperties.Description="Title" />
+                </sf:SfTextInputLayout>
+
+                <Border Style="{StaticResource CardStyle}" Padding="16,12">
+                    <Grid ColumnDefinitions="*,Auto" RowDefinitions="Auto,Auto" RowSpacing="10">
+                        <Label Text="Cooking Step (turn off for Ingredient)" VerticalOptions="Center"/>
+                        <Switch Grid.Column="1" IsToggled="{Binding IsStep}" VerticalOptions="Center"/>
+
+                        <Label Grid.Row="1" Text="Checked off / Completed" VerticalOptions="Center"/>
+                        <CheckBox Grid.Row="1" Grid.Column="1" HorizontalOptions="End" IsChecked="{Binding IsCompleted}" VerticalOptions="Center"/>
+                    </Grid>
+                </Border>
+
+                <sf:SfTextInputLayout
+                    IsVisible="{Binding IsExistingRecipe}"
+                    Hint="Recipe">
+                    <Picker
+                        ItemsSource="{Binding Recipes}"
+                        ItemDisplayBinding="{Binding Name, x:DataType=models:Recipe}"
+                        SelectedItem="{Binding Recipe}"
+                        SelectedIndex="{Binding SelectedRecipeIndex}"
+                        SemanticProperties.Description="Recipe" />
+                </sf:SfTextInputLayout>
+
+                <Button
+                    HeightRequest="{OnIdiom 48, Desktop=56}"
+                    Text="Save"
+                    Command="{Binding SaveCommand}"/>
+            </VerticalStackLayout>
+        </ScrollView>
+    </Grid>
+</ContentPage>

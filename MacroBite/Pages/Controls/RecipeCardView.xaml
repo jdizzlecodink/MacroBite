@@ -1,0 +1,83 @@
+<?xml version="1.0" encoding="utf-8" ?>
+<Border xmlns="http://schemas.microsoft.com/dotnet/2021/maui"
+        xmlns:x="http://schemas.microsoft.com/winfx/2009/xaml"
+        xmlns:controls="clr-namespace:MacroBite.Pages.Controls"
+        xmlns:models="clr-namespace:MacroBite.Models"
+        xmlns:fonts="clr-namespace:Fonts"
+        xmlns:pageModels="clr-namespace:MacroBite.PageModels"
+        xmlns:shimmer="clr-namespace:Syncfusion.Maui.Toolkit.Shimmer;assembly=Syncfusion.Maui.Toolkit"
+        x:Class="MacroBite.Pages.Controls.RecipeCardView"
+        Style="{StaticResource CardStyle}"
+        x:DataType="models:Recipe">
+    <shimmer:SfShimmer
+        BackgroundColor="Transparent"
+        VerticalOptions="Fill"
+        IsActive="{Binding IsBusy, Source={RelativeSource AncestorType={x:Type pageModels:MainPageModel}}, x:DataType=pageModels:IRecipeItemPageModel}">
+        <shimmer:SfShimmer.CustomView>
+            <VerticalStackLayout Spacing="12">
+                <BoxView CornerRadius="24" WidthRequest="32" HeightRequest="32" HorizontalOptions="Start" Style="{StaticResource ShimmerCustomViewStyle}"/>
+                <BoxView HeightRequest="22" Style="{StaticResource ShimmerCustomViewStyle}"/>
+                <BoxView HeightRequest="44" Style="{StaticResource ShimmerCustomViewStyle}"/>
+                <BoxView HeightRequest="24" Style="{StaticResource ShimmerCustomViewStyle}"/>
+            </VerticalStackLayout>
+        </shimmer:SfShimmer.CustomView>
+        <shimmer:SfShimmer.Content>
+            <VerticalStackLayout Spacing="10">
+                <Grid ColumnDefinitions="Auto,*,Auto">
+                    <Image HorizontalOptions="Start" VerticalOptions="Center" Aspect="Center">
+                        <Image.Source>
+                            <FontImageSource
+                                Glyph="{Binding Icon}"
+                                FontFamily="{x:Static fonts:FluentUI.FontFamily}"
+                                Color="{StaticResource Primary}"
+                                Size="26"/>
+                        </Image.Source>
+                    </Image>
+                    <Label Grid.Column="1"
+                           Text="{Binding CategoryTitle}"
+                           FontSize="12"
+                           TextTransform="Uppercase"
+                           TextColor="{StaticResource Gray400}"
+                           VerticalOptions="Center"
+                           Margin="8,0,0,0"/>
+                    <Label Grid.Column="2"
+                           Text="{x:Static fonts:FluentUI.heart_24_regular}"
+                           FontFamily="{x:Static fonts:FluentUI.FontFamily}"
+                           FontSize="18"
+                           TextColor="{StaticResource FavoriteColor}"
+                           IsVisible="{Binding IsFavorite}"
+                           VerticalOptions="Center"/>
+                </Grid>
+
+                <Label Text="{Binding Name}" Style="{StaticResource Body1Strong}" LineBreakMode="TailTruncation" MaxLines="2"/>
+                <Label Text="{Binding Description}" Style="{StaticResource Caption1}" TextColor="{StaticResource Gray400}" LineBreakMode="TailTruncation" MaxLines="2"/>
+
+                <!-- Macro Pills -->
+                <HorizontalStackLayout Spacing="6">
+                    <Border Padding="8,4" StrokeShape="RoundRectangle 10" Background="{StaticResource CaloriesBrush}">
+                        <Label Text="{Binding CaloriesDisplay}" FontSize="11" FontAttributes="Bold" TextColor="White"/>
+                    </Border>
+                    <Border Padding="8,4" StrokeShape="RoundRectangle 10" Background="{StaticResource ProteinBrush}">
+                        <Label Text="{Binding ProteinDisplay}" FontSize="11" FontAttributes="Bold" TextColor="White"/>
+                    </Border>
+                    <Border Padding="8,4" StrokeShape="RoundRectangle 10" Background="{StaticResource CarbsBrush}">
+                        <Label Text="{Binding CarbsDisplay}" FontSize="11" FontAttributes="Bold" TextColor="Black"/>
+                    </Border>
+                    <Border Padding="8,4" StrokeShape="RoundRectangle 10" Background="{StaticResource FatBrush}">
+                        <Label Text="{Binding FatDisplay}" FontSize="11" FontAttributes="Bold" TextColor="White"/>
+                    </Border>
+                </HorizontalStackLayout>
+
+                <Label Text="{Binding TotalTimeDisplay, StringFormat='⏱ {0}'}" FontSize="12" TextColor="{StaticResource Gray400}"/>
+
+                <HorizontalStackLayout Spacing="8" BindableLayout.ItemsSource="{Binding Tags}">
+                    <BindableLayout.ItemTemplate>
+                        <DataTemplate x:DataType="models:Tag">
+                            <controls:TagView />
+                        </DataTemplate>
+                    </BindableLayout.ItemTemplate>
+                </HorizontalStackLayout>
+            </VerticalStackLayout>
+        </shimmer:SfShimmer.Content>
+    </shimmer:SfShimmer>
+</Border>
