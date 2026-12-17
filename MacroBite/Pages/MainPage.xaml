@@ -61,7 +61,7 @@
                                                FontSize="12"
                                                TextColor="#E2F8E8"/>
                                     </Border>
-                                    <Label Text="Cook Smart, Hit Your Macros"
+                                    <Label Text="{Binding GreetingTitle}"
                                            FontFamily="OpenSansSemibold"
                                            FontSize="{OnIdiom 22, Desktop=26}"
                                            TextColor="White"/>

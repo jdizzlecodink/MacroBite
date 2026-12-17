@@ -1,14 +1,63 @@
 ﻿using CommunityToolkit.Maui.Alerts;
 using CommunityToolkit.Maui.Core;
+using MacroBite.Services;
 using Font = Microsoft.Maui.Font;
 
 namespace MacroBite
 {
     public partial class AppShell : Shell
     {
-        public AppShell()
+        private readonly AuthService _authService;
+
+        public AppShell(AuthService authService)
         {
             InitializeComponent();
+            _authService = authService;
+            _authService.CurrentUserChanged += OnCurrentUserChanged;
+            RefreshUserHeaderAndRole();
+        }
+
+        private void OnCurrentUserChanged(object? sender, EventArgs e)
+        {
+            MainThread.BeginInvokeOnMainThread(RefreshUserHeaderAndRole);
+        }
+
+        private void RefreshUserHeaderAndRole()
+        {
+            var user = _authService.CurrentUser;
+            AdminShellContent.FlyoutItemIsVisible = _authService.IsAdmin;
+
+            if (user is null)
+            {
+                HeaderNameLabel.Text = "MacroBite";
+                HeaderRoleLabel.Text = "Guest";
+                HeaderInitialsLabel.Text = "MB";
+                HeaderInitialsLabel.IsVisible = true;
+                HeaderAvatarImage.IsVisible = false;
+                return;
+            }
+
+            HeaderNameLabel.Text = user.DisplayName;
+            HeaderRoleLabel.Text = user.RoleDisplay;
+            HeaderInitialsLabel.Text = user.Initials;
+
+            if (user.HasProfileImage)
+            {
+                HeaderAvatarImage.Source = ImageSource.FromFile(user.ProfileImagePath);
+                HeaderAvatarImage.IsVisible = true;
+                HeaderInitialsLabel.IsVisible = false;
+            }
+            else
+            {
+                HeaderAvatarImage.IsVisible = false;
+                HeaderInitialsLabel.IsVisible = true;
+            }
+        }
+
+        private async void OnFlyoutHeaderTapped(object? sender, TappedEventArgs e)
+        {
+            FlyoutIsPresented = false;
+            await GoToAsync("//profile");
         }
 
         public static async Task DisplaySnackbarAsync(string message)

@@ -12,6 +12,7 @@ namespace MacroBite.PageModels
         private readonly CategoryRepository _categoryRepository;
         private readonly TagRepository _tagRepository;
         private readonly DailyLogRepository _dailyLogRepository;
+        private readonly AuthService _authService;
         private readonly ModalErrorHandler _errorHandler;
 
         private List<Recipe> _allRecipes = [];
@@ -48,12 +49,14 @@ namespace MacroBite.PageModels
             CategoryRepository categoryRepository,
             TagRepository tagRepository,
             DailyLogRepository dailyLogRepository,
+            AuthService authService,
             ModalErrorHandler errorHandler)
         {
             _recipeRepository = recipeRepository;
             _categoryRepository = categoryRepository;
             _tagRepository = tagRepository;
             _dailyLogRepository = dailyLogRepository;
+            _authService = authService;
             _errorHandler = errorHandler;
         }
 
@@ -178,8 +181,10 @@ namespace MacroBite.PageModels
         [RelayCommand]
         private async Task LogRecipeToday(Recipe recipe)
         {
+            int userId = _authService.CurrentUser?.ID ?? 0;
             var entry = new DailyLogEntry
             {
+                UserID = userId,
                 DateKey = DateTime.Today.ToString("yyyy-MM-dd"),
                 RecipeID = recipe.ID,
                 RecipeName = recipe.Name,

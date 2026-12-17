@@ -1,18 +1,26 @@
+using System.Collections.ObjectModel;
 using System.Text;
 using CommunityToolkit.Mvvm.ComponentModel;
 using CommunityToolkit.Mvvm.Input;
 using MacroBite.Models;
+using MacroBite.Pages.Modals;
+using MacroBite.Services;
 
 namespace MacroBite.PageModels
 {
     public partial class RecipeDetailPageModel : ObservableObject, IQueryAttributable, IRecipeItemPageModel
     {
         private Recipe? _recipe;
+        private bool _isInitialized;
+        private bool _isLoadingData;
+        private bool _isSyncingCalories;
+
         private readonly RecipeRepository _recipeRepository;
         private readonly RecipeItemRepository _recipeItemRepository;
         private readonly CategoryRepository _categoryRepository;
         private readonly TagRepository _tagRepository;
         private readonly DailyLogRepository _dailyLogRepository;
+        private readonly AuthService _authService;
         private readonly ModalErrorHandler _errorHandler;
 
         [ObservableProperty]
@@ -25,13 +33,13 @@ namespace MacroBite.PageModels
         private string _author = "MacroBite Kitchen";
 
         [ObservableProperty]
-        private int _prepTimeMinutes = 10;
+        private string _prepTimeText = "10";
 
         [ObservableProperty]
-        private int _cookTimeMinutes = 15;
+        private string _cookTimeText = "15";
 
         [ObservableProperty]
-        private int _servings = 2;
+        private string _servingsText = "2";
 
         [ObservableProperty]
         private int _calories;
@@ -46,13 +54,28 @@ namespace MacroBite.PageModels
         private int _fat;
 
         [ObservableProperty]
+        private string _caloriesText = "0";
+
+        [ObservableProperty]
+        private string _proteinText = "0";
+
+        [ObservableProperty]
+        private string _carbsText = "0";
+
+        [ObservableProperty]
+        private string _fatText = "0";
+
+        [ObservableProperty]
         private bool _isFavorite;
 
         [ObservableProperty]
-        private List<RecipeItem> _ingredients = [];
+        private bool _canEdit = true;
 
         [ObservableProperty]
-        private List<RecipeItem> _steps = [];
+        private ObservableCollection<RecipeItem> _ingredients = [];
+
+        [ObservableProperty]
+        private ObservableCollection<RecipeItem> _steps = [];
 
         [ObservableProperty]
         private List<Category> _categories = [];
@@ -89,7 +112,7 @@ namespace MacroBite.PageModels
         [ObservableProperty]
         private List<IconData> _icons =
         [
-            new IconData { Icon = FluentUI.bowl_salad_24_regular, Description = "Salad Bowl" },
+            new IconData { Icon = FluentUI.bowl_salad_24_regular, Description = "Salad Bowl", IsSelected = true },
             new IconData { Icon = FluentUI.food_chicken_leg_24_regular, Description = "Chicken & Poultry" },
             new IconData { Icon = FluentUI.food_fish_24_regular, Description = "Seafood & Fish" },
             new IconData { Icon = FluentUI.food_egg_24_regular, Description = "Breakfast & Eggs" },
@@ -99,6 +122,11 @@ namespace MacroBite.PageModels
             new IconData { Icon = FluentUI.drink_to_go_24_regular, Description = "Smoothie & Shake" },
             new IconData { Icon = FluentUI.food_24_regular, Description = "Meal" }
         ];
+
+        public bool IsReadOnly => !CanEdit;
+
+        public bool HasNoIngredients => Ingredients.Count == 0;
+        public bool HasNoSteps => Steps.Count == 0;
 
         public bool HasCompletedItems
             => _recipe?.Items.Any(i => i.IsCompleted) ?? false;
@@ -111,6 +139,7 @@ namespace MacroBite.PageModels
             CategoryRepository categoryRepository,
             TagRepository tagRepository,
             DailyLogRepository dailyLogRepository,
+            AuthService authService,
             ModalErrorHandler errorHandler)
         {
             _recipeRepository = recipeRepository;
@@ -118,15 +147,69 @@ namespace MacroBite.PageModels
             _categoryRepository = categoryRepository;
             _tagRepository = tagRepository;
             _dailyLogRepository = dailyLogRepository;
+            _authService = authService;
             _errorHandler = errorHandler;
             _icon = _icons.First();
             UpdateMacroChart();
         }
 
-        partial void OnProteinChanged(int value) => UpdateMacroChart();
-        partial void OnCarbsChanged(int value) => UpdateMacroChart();
-        partial void OnFatChanged(int value) => UpdateMacroChart();
-        partial void OnIsFavoriteChanged(bool value) => OnPropertyChanged(nameof(FavoriteLabel));
+        partial void OnCanEditChanged(bool value) =>
+            OnPropertyChanged(nameof(IsReadOnly));
+
+        partial void OnIsFavoriteChanged(bool value) =>
+            OnPropertyChanged(nameof(FavoriteLabel));
+
+        partial void OnProteinTextChanged(string value)
+        {
+            if (_isLoadingData) return;
+            Protein = ParseNonNegativeInt(value);
+            RecalculateCaloriesFromMacros();
+        }
+
+        partial void OnCarbsTextChanged(string value)
+        {
+            if (_isLoadingData) return;
+            Carbs = ParseNonNegativeInt(value);
+            RecalculateCaloriesFromMacros();
+        }
+
+        partial void OnFatTextChanged(string value)
+        {
+            if (_isLoadingData) return;
+            Fat = ParseNonNegativeInt(value);
+            RecalculateCaloriesFromMacros();
+        }
+
+        partial void OnCaloriesTextChanged(string value)
+        {
+            if (_isLoadingData || _isSyncingCalories) return;
+            Calories = ParseNonNegativeInt(value);
+        }
+
+        private static int ParseNonNegativeInt(string? text)
+        {
+            if (string.IsNullOrWhiteSpace(text))
+                return 0;
+
+            return int.TryParse(text.Trim(), out var parsed) ? Math.Max(0, parsed) : 0;
+        }
+
+        private void RecalculateCaloriesFromMacros()
+        {
+            int calculated = (Math.Max(0, Protein) * 4) + (Math.Max(0, Carbs) * 4) + (Math.Max(0, Fat) * 9);
+            _isSyncingCalories = true;
+            try
+            {
+                Calories = calculated;
+                CaloriesText = calculated.ToString();
+            }
+            finally
+            {
+                _isSyncingCalories = false;
+            }
+
+            UpdateMacroChart();
+        }
 
         private void UpdateMacroChart()
         {
@@ -163,9 +246,29 @@ namespace MacroBite.PageModels
 
         private void SplitItems(List<RecipeItem> items)
         {
-            Ingredients = items.Where(i => !i.IsStep).ToList();
-            Steps = items.Where(i => i.IsStep).ToList();
-            OnPropertyChanged(nameof(HasCompletedItems));
+            var ingredientsList = items.Where(i => !i.IsStep).ToList();
+            var stepsList = items.Where(i => i.IsStep).ToList();
+            for (int i = 0; i < stepsList.Count; i++)
+            {
+                stepsList[i].DisplayOrder = i + 1;
+            }
+
+            MainThread.BeginInvokeOnMainThread(() =>
+            {
+                Ingredients = new ObservableCollection<RecipeItem>(ingredientsList);
+                Steps = new ObservableCollection<RecipeItem>(stepsList);
+                OnPropertyChanged(nameof(HasNoIngredients));
+                OnPropertyChanged(nameof(HasNoSteps));
+                OnPropertyChanged(nameof(HasCompletedItems));
+            });
+        }
+
+        private void SetSelectedIcon(IconData chosen)
+        {
+            foreach (var item in Icons)
+                item.IsSelected = ReferenceEquals(item, chosen);
+
+            Icon = chosen;
         }
 
         public void ApplyQueryAttributes(IDictionary<string, object> query)
@@ -173,24 +276,32 @@ namespace MacroBite.PageModels
             if (query.ContainsKey("id"))
             {
                 int id = Convert.ToInt32(query["id"]);
+                if (_isInitialized && _recipe?.ID == id)
+                    return;
+
+                _isInitialized = true;
                 LoadData(id).FireAndForgetSafeAsync(_errorHandler);
-            }
-            else if (query.ContainsKey("refresh"))
-            {
-                RefreshData().FireAndForgetSafeAsync(_errorHandler);
             }
             else
             {
+                if (_isInitialized)
+                    return;
+
+                _isInitialized = true;
                 Task.WhenAll(LoadCategories(), LoadTags()).FireAndForgetSafeAsync(_errorHandler);
                 _recipe = new()
                 {
-                    Author = "MacroBite Kitchen",
+                    OwnerUserID = _authService.CurrentUser?.ID ?? 0,
+                    Author = _authService.CurrentUser?.DisplayName ?? "MacroBite Kitchen",
                     PrepTimeMinutes = 10,
                     CookTimeMinutes = 15,
                     Servings = 2,
                     Tags = [],
                     Items = []
                 };
+                Author = _recipe.Author;
+                CanEdit = true;
+                SetSelectedIcon(Icons.First());
                 SplitItems(_recipe.Items);
             }
         }
@@ -208,26 +319,12 @@ namespace MacroBite.PageModels
         private async Task LoadTags() =>
             AllTags = await _tagRepository.ListAsync();
 
-        private async Task RefreshData()
-        {
-            if (_recipe.IsNullOrNew())
-            {
-                if (_recipe is not null)
-                    SplitItems(_recipe.Items);
-
-                return;
-            }
-
-            var items = await _recipeItemRepository.ListAsync(_recipe.ID);
-            _recipe.Items = items;
-            SplitItems(items);
-        }
-
         private async Task LoadData(int id)
         {
             try
             {
                 IsBusy = true;
+                _isLoadingData = true;
 
                 _recipe = await _recipeRepository.GetAsync(id);
 
@@ -237,21 +334,31 @@ namespace MacroBite.PageModels
                     return;
                 }
 
+                CanEdit = _authService.CanEditRecipe(_recipe);
+
                 Name = _recipe.Name;
                 Description = _recipe.Description;
                 Author = _recipe.Author;
-                PrepTimeMinutes = _recipe.PrepTimeMinutes;
-                CookTimeMinutes = _recipe.CookTimeMinutes;
-                Servings = _recipe.Servings;
-                Calories = _recipe.Calories;
+                PrepTimeText = _recipe.PrepTimeMinutes.ToString();
+                CookTimeText = _recipe.CookTimeMinutes.ToString();
+                ServingsText = _recipe.Servings.ToString();
+
                 Protein = _recipe.Protein;
                 Carbs = _recipe.Carbs;
                 Fat = _recipe.Fat;
+                Calories = _recipe.Calories;
+
+                ProteinText = _recipe.Protein.ToString();
+                CarbsText = _recipe.Carbs.ToString();
+                FatText = _recipe.Fat.ToString();
+                CaloriesText = _recipe.Calories.ToString();
+
                 IsFavorite = _recipe.IsFavorite;
 
                 SplitItems(_recipe.Items);
 
-                Icon = Icons.FirstOrDefault(i => i.Icon == _recipe.Icon) ?? Icons.First();
+                var matchedIcon = Icons.FirstOrDefault(i => i.Icon == _recipe.Icon) ?? Icons.First();
+                SetSelectedIcon(matchedIcon);
 
                 Categories = await _categoryRepository.ListAsync();
                 Category = Categories?.FirstOrDefault(c => c.ID == _recipe.CategoryID);
@@ -271,23 +378,32 @@ namespace MacroBite.PageModels
             }
             finally
             {
+                _isLoadingData = false;
                 IsBusy = false;
                 OnPropertyChanged(nameof(HasCompletedItems));
             }
         }
 
         [RelayCommand]
-        private void AutoCalculateCalories()
+        private void SelectIcon(IconData selected)
         {
-            Calories = (Math.Max(0, Protein) * 4) + (Math.Max(0, Carbs) * 4) + (Math.Max(0, Fat) * 9);
+            if (!CanEdit)
+                return;
+
+            SetSelectedIcon(selected);
         }
+
+        [RelayCommand]
+        private void AutoCalculateCalories() => RecalculateCaloriesFromMacros();
 
         [RelayCommand]
         private async Task LogToday()
         {
+            int userId = _authService.CurrentUser?.ID ?? 0;
             int cals = Calories > 0 ? Calories : (Math.Max(0, Protein) * 4) + (Math.Max(0, Carbs) * 4) + (Math.Max(0, Fat) * 9);
             var entry = new DailyLogEntry
             {
+                UserID = userId,
                 DateKey = DateTime.Today.ToString("yyyy-MM-dd"),
                 RecipeID = _recipe?.ID ?? 0,
                 RecipeName = string.IsNullOrWhiteSpace(Name) ? "Custom Meal" : Name.Trim(),
@@ -327,7 +443,7 @@ namespace MacroBite.PageModels
                 sb.AppendLine();
             }
             sb.AppendLine($"🔥 Macros per serving: {Calories} kcal | Protein {Protein}g | Carbs {Carbs}g | Fat {Fat}g");
-            sb.AppendLine($"⏱️ Prep: {PrepTimeMinutes}m | Cook: {CookTimeMinutes}m | Servings: {Servings}");
+            sb.AppendLine($"⏱️ Prep: {ParseNonNegativeInt(PrepTimeText)}m | Cook: {ParseNonNegativeInt(CookTimeText)}m | Servings: {Math.Max(1, ParseNonNegativeInt(ServingsText))}");
 
             var selectedTagNames = AllTags.Where(t => t.IsSelected).Select(t => $"#{t.Title.Replace(" ", "")}");
             if (selectedTagNames.Any())
@@ -374,6 +490,12 @@ namespace MacroBite.PageModels
         [RelayCommand]
         private async Task Save()
         {
+            if (!CanEdit)
+            {
+                await Shell.Current.DisplayAlert("Permission Required", "Only the recipe owner or an Admin can edit this recipe.", "OK");
+                return;
+            }
+
             if (_recipe is null)
             {
                 _errorHandler.HandleError(new Exception("Recipe is null. Cannot save."));
@@ -388,16 +510,21 @@ namespace MacroBite.PageModels
 
             bool wasNew = _recipe.IsNullOrNew();
 
+            if (wasNew && _recipe.OwnerUserID == 0)
+                _recipe.OwnerUserID = _authService.CurrentUser?.ID ?? 0;
+
             _recipe.Name = Name.Trim();
             _recipe.Description = Description.Trim();
-            _recipe.Author = string.IsNullOrWhiteSpace(Author) ? "MacroBite Kitchen" : Author.Trim();
-            _recipe.PrepTimeMinutes = Math.Max(0, PrepTimeMinutes);
-            _recipe.CookTimeMinutes = Math.Max(0, CookTimeMinutes);
-            _recipe.Servings = Math.Max(1, Servings);
-            _recipe.Calories = Calories > 0 ? Calories : (Math.Max(0, Protein) * 4) + (Math.Max(0, Carbs) * 4) + (Math.Max(0, Fat) * 9);
+            _recipe.Author = string.IsNullOrWhiteSpace(Author)
+                ? (_authService.CurrentUser?.DisplayName ?? "MacroBite Kitchen")
+                : Author.Trim();
+            _recipe.PrepTimeMinutes = ParseNonNegativeInt(PrepTimeText);
+            _recipe.CookTimeMinutes = ParseNonNegativeInt(CookTimeText);
+            _recipe.Servings = Math.Max(1, ParseNonNegativeInt(ServingsText));
             _recipe.Protein = Math.Max(0, Protein);
             _recipe.Carbs = Math.Max(0, Carbs);
             _recipe.Fat = Math.Max(0, Fat);
+            _recipe.Calories = Math.Max(0, Calories);
             _recipe.IsFavorite = IsFavorite;
             _recipe.CategoryID = Category?.ID ?? 0;
             _recipe.Icon = Icon?.Icon ?? FluentUI.bowl_salad_24_regular;
@@ -429,35 +556,118 @@ namespace MacroBite.PageModels
         }
 
         [RelayCommand]
-        private Task AddIngredient() => NavigateToNewItem(isStep: false);
+        private async Task AddIngredient()
+        {
+            if (!CanEdit || _recipe is null)
+                return;
+
+            var result = await IngredientModalPage.ShowAsync();
+            if (result.Action != ItemModalAction.Confirmed || string.IsNullOrWhiteSpace(result.Text))
+                return;
+
+            var item = new RecipeItem
+            {
+                Title = result.Text,
+                IsStep = false,
+                IsCompleted = false,
+                RecipeID = _recipe.ID
+            };
+
+            if (_recipe.ID > 0)
+                await _recipeItemRepository.SaveItemAsync(item);
+
+            _recipe.Items.Add(item);
+            SplitItems(_recipe.Items);
+        }
 
         [RelayCommand]
-        private Task AddStep() => NavigateToNewItem(isStep: true);
-
-        private async Task NavigateToNewItem(bool isStep)
+        private async Task AddStep()
         {
-            if (_recipe is null)
-            {
-                _errorHandler.HandleError(new Exception("Recipe is null. Cannot add item."));
+            if (!CanEdit || _recipe is null)
                 return;
-            }
 
-            await Shell.Current.GoToAsync("recipeitem",
-                new ShellNavigationQueryParameters
+            var result = await StepModalPage.ShowAsync(Steps.Count + 1);
+            if (result.Action != ItemModalAction.Confirmed || string.IsNullOrWhiteSpace(result.Text))
+                return;
+
+            var item = new RecipeItem
+            {
+                Title = result.Text,
+                IsStep = true,
+                IsCompleted = false,
+                RecipeID = _recipe.ID
+            };
+
+            if (_recipe.ID > 0)
+                await _recipeItemRepository.SaveItemAsync(item);
+
+            _recipe.Items.Add(item);
+            SplitItems(_recipe.Items);
+        }
+
+        [RelayCommand]
+        private async Task NavigateToItem(RecipeItem item)
+        {
+            if (!CanEdit || _recipe is null)
+                return;
+
+            if (item.IsStep)
+            {
+                int stepNum = Math.Max(1, Steps.IndexOf(item) + 1);
+                var result = await StepModalPage.ShowAsync(stepNum, existingItem: item, allowDelete: true);
+                if (result.Action == ItemModalAction.Confirmed && !string.IsNullOrWhiteSpace(result.Text))
                 {
-                    { RecipeItemDetailPageModel.RecipeQueryKey, _recipe },
-                    { RecipeItemDetailPageModel.IsStepQueryKey, isStep }
-                });
+                    item.Title = result.Text;
+                    if (item.ID > 0)
+                        await _recipeItemRepository.SaveItemAsync(item);
+                    SplitItems(_recipe.Items);
+                }
+                else if (result.Action == ItemModalAction.Deleted)
+                {
+                    _recipe.Items.Remove(item);
+                    if (item.ID > 0)
+                        await _recipeItemRepository.DeleteItemAsync(item);
+                    SplitItems(_recipe.Items);
+                }
+            }
+            else
+            {
+                var result = await IngredientModalPage.ShowAsync(existingItem: item, allowDelete: true);
+                if (result.Action == ItemModalAction.Confirmed && !string.IsNullOrWhiteSpace(result.Text))
+                {
+                    item.Title = result.Text;
+                    if (item.ID > 0)
+                        await _recipeItemRepository.SaveItemAsync(item);
+                    SplitItems(_recipe.Items);
+                }
+                else if (result.Action == ItemModalAction.Deleted)
+                {
+                    _recipe.Items.Remove(item);
+                    if (item.ID > 0)
+                        await _recipeItemRepository.DeleteItemAsync(item);
+                    SplitItems(_recipe.Items);
+                }
+            }
         }
 
         [RelayCommand]
         private async Task Delete()
         {
+            if (!CanEdit)
+            {
+                await Shell.Current.DisplayAlert("Permission Required", "Only the recipe owner or an Admin can delete this recipe.", "OK");
+                return;
+            }
+
             if (_recipe.IsNullOrNew())
             {
                 await Shell.Current.GoToAsync("..");
                 return;
             }
+
+            bool confirmed = await Shell.Current.DisplayAlert("Delete Recipe", $"Delete \"{_recipe.Name}\"?", "Delete", "Cancel");
+            if (!confirmed)
+                return;
 
             await _recipeRepository.DeleteItemAsync(_recipe);
             await Shell.Current.GoToAsync("..");
@@ -465,12 +675,11 @@ namespace MacroBite.PageModels
         }
 
         [RelayCommand]
-        private Task NavigateToItem(RecipeItem item) =>
-            Shell.Current.GoToAsync($"recipeitem?id={item.ID}");
-
-        [RelayCommand]
         private async Task ToggleTag(Tag tag)
         {
+            if (!CanEdit)
+                return;
+
             tag.IsSelected = !tag.IsSelected;
 
             if (!_recipe.IsNullOrNew())

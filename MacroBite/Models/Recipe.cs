@@ -5,6 +5,7 @@ namespace MacroBite.Models
     public class Recipe
     {
         public int ID { get; set; }
+        public int OwnerUserID { get; set; }
         public string Name { get; set; } = string.Empty;
         public string Description { get; set; } = string.Empty;
         public string Icon { get; set; } = string.Empty;
@@ -60,11 +61,9 @@ namespace MacroBite.Models
         [JsonIgnore]
         public string CategoryTitle => Category?.Title ?? "Uncategorized";
 
-        public override string ToString() => $"{Name}";
-    }
+        [JsonIgnore]
+        public Brush CategoryColorBrush => Category?.ColorBrush ?? new SolidColorBrush(Color.FromArgb("#1B7A43"));
 
-    public class RecipesJson
-    {
-        public List<Recipe> Recipes { get; set; } = [];
+        public override string ToString() => $"{Name}";
     }
 }

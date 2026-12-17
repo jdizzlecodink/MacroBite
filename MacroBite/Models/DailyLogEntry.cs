@@ -3,6 +3,7 @@ namespace MacroBite.Models
     public class DailyLogEntry
     {
         public int ID { get; set; }
+        public int UserID { get; set; }
         public string DateKey { get; set; } = DateTime.Today.ToString("yyyy-MM-dd");
         public int RecipeID { get; set; }
         public string RecipeName { get; set; } = string.Empty;

@@ -1,21 +1,42 @@
 using System.Text.Json.Serialization;
+using CommunityToolkit.Mvvm.ComponentModel;
 
 namespace MacroBite.Models
 {
-    public class Category
+    public partial class Category : ObservableObject
     {
         public int ID { get; set; }
-        public string Title { get; set; } = string.Empty;
-        public string Color { get; set; } = "#FF0000";
+
+        [ObservableProperty]
+        private string _title = string.Empty;
+
+        [ObservableProperty]
+        private string _color = "#1B7A43";
+
+        partial void OnColorChanged(string value)
+        {
+            OnPropertyChanged(nameof(ColorBrush));
+            OnPropertyChanged(nameof(DisplayColor));
+        }
 
         [JsonIgnore]
-        public Brush ColorBrush
+        public Color DisplayColor
         {
             get
             {
-                return new SolidColorBrush(Microsoft.Maui.Graphics.Color.FromArgb(Color));
+                try
+                {
+                    return Microsoft.Maui.Graphics.Color.FromArgb(Color);
+                }
+                catch
+                {
+                    return Microsoft.Maui.Graphics.Color.FromArgb("#1B7A43");
+                }
             }
         }
+
+        [JsonIgnore]
+        public Brush ColorBrush => new SolidColorBrush(DisplayColor);
 
         public override string ToString() => $"{Title}";
     }

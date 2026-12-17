@@ -1,0 +1,202 @@
+<?xml version="1.0" encoding="utf-8" ?>
+<ContentPage xmlns="http://schemas.microsoft.com/dotnet/2021/maui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2009/xaml"
+             xmlns:pageModels="clr-namespace:MacroBite.PageModels"
+             xmlns:models="clr-namespace:MacroBite.Models"
+             xmlns:fonts="clr-namespace:Fonts"
+             xmlns:toolkit="http://schemas.microsoft.com/dotnet/2022/maui/toolkit"
+             x:Class="MacroBite.Pages.AdminPage"
+             x:DataType="pageModels:AdminPageModel"
+             x:Name="AdminControlPage"
+             Title="Admin Panel">
+
+    <ContentPage.Behaviors>
+        <toolkit:EventToCommandBehavior
+            BindingContext="{Binding Path=BindingContext, Source={x:Reference AdminControlPage}, x:DataType=ContentPage}"
+            EventName="Appearing"
+            Command="{Binding AppearingCommand}" />
+    </ContentPage.Behaviors>
+
+    <ScrollView>
+        <VerticalStackLayout Padding="{StaticResource LayoutPadding}" Spacing="16">
+
+            <!-- Admin Header Banner -->
+            <Border Style="{StaticResource HeroCardStyle}">
+                <Border.Background>
+                    <LinearGradientBrush StartPoint="0,0" EndPoint="1,1">
+                        <GradientStop Color="#14532D" Offset="0.0"/>
+                        <GradientStop Color="#1E3A5F" Offset="1.0"/>
+                    </LinearGradientBrush>
+                </Border.Background>
+                <HorizontalStackLayout Spacing="14" VerticalOptions="Center">
+                    <Border Padding="11" StrokeShape="RoundRectangle 14" StrokeThickness="0" Background="#26FFFFFF">
+                        <Label Text="{x:Static fonts:FluentUI.shield_keyhole_24_regular}"
+                               FontFamily="{x:Static fonts:FluentUI.FontFamily}"
+                               FontSize="28"
+                               TextColor="White"/>
+                    </Border>
+                    <VerticalStackLayout Spacing="2" VerticalOptions="Center">
+                        <Label Text="Role-Based Access Control" Style="{StaticResource Title2}" TextColor="White"/>
+                        <Label Text="Manage user accounts, assign Admin / General User roles, and moderate recipes."
+                               Style="{StaticResource Caption1}"
+                               TextColor="#D7EFE0"/>
+                    </VerticalStackLayout>
+                </HorizontalStackLayout>
+            </Border>
+
+            <!-- Summary Counters -->
+            <Grid ColumnDefinitions="*,*,*,*" ColumnSpacing="10">
+                <Border Style="{StaticResource CardStyle}" Padding="12">
+                    <VerticalStackLayout HorizontalOptions="Center" Spacing="2">
+                        <Label Text="{Binding TotalUsers}" Style="{StaticResource Title2}" HorizontalTextAlignment="Center"/>
+                        <Label Text="Users" Style="{StaticResource Caption2}" TextColor="{StaticResource TextSecondaryDark}" HorizontalTextAlignment="Center"/>
+                    </VerticalStackLayout>
+                </Border>
+                <Border Grid.Column="1" Style="{StaticResource CardStyle}" Padding="12">
+                    <VerticalStackLayout HorizontalOptions="Center" Spacing="2">
+                        <Label Text="{Binding AdminCount}" Style="{StaticResource Title2}" TextColor="{StaticResource PrimaryDark}" HorizontalTextAlignment="Center"/>
+                        <Label Text="Admins" Style="{StaticResource Caption2}" TextColor="{StaticResource TextSecondaryDark}" HorizontalTextAlignment="Center"/>
+                    </VerticalStackLayout>
+                </Border>
+                <Border Grid.Column="2" Style="{StaticResource CardStyle}" Padding="12">
+                    <VerticalStackLayout HorizontalOptions="Center" Spacing="2">
+                        <Label Text="{Binding GeneralUserCount}" Style="{StaticResource Title2}" TextColor="{StaticResource ProteinTextDark}" HorizontalTextAlignment="Center"/>
+                        <Label Text="General" Style="{StaticResource Caption2}" TextColor="{StaticResource TextSecondaryDark}" HorizontalTextAlignment="Center"/>
+                    </VerticalStackLayout>
+                </Border>
+                <Border Grid.Column="3" Style="{StaticResource CardStyle}" Padding="12">
+                    <VerticalStackLayout HorizontalOptions="Center" Spacing="2">
+                        <Label Text="{Binding TotalRecipes}" Style="{StaticResource Title2}" TextColor="{StaticResource CaloriesTextDark}" HorizontalTextAlignment="Center"/>
+                        <Label Text="Recipes" Style="{StaticResource Caption2}" TextColor="{StaticResource TextSecondaryDark}" HorizontalTextAlignment="Center"/>
+                    </VerticalStackLayout>
+                </Border>
+            </Grid>
+
+            <!-- User Accounts & Roles Card -->
+            <Border Style="{StaticResource CardStyle}">
+                <VerticalStackLayout Spacing="12">
+                    <Label Text="User Accounts &amp; Roles" Style="{StaticResource Title3}"/>
+
+                    <VerticalStackLayout Spacing="10" BindableLayout.ItemsSource="{Binding Users}">
+                        <BindableLayout.ItemTemplate>
+                            <DataTemplate x:DataType="models:UserAccount">
+                                <Border Style="{StaticResource SubtleSurfaceStyle}" Padding="12">
+                                    <Grid ColumnDefinitions="Auto,*,Auto" ColumnSpacing="12">
+                                        <!-- Avatar / Initials -->
+                                        <Border StrokeShape="RoundRectangle 22"
+                                                WidthRequest="44"
+                                                HeightRequest="44"
+                                                Padding="0"
+                                                Stroke="{StaticResource DarkBorderStrong}"
+                                                Background="{StaticResource PrimarySoftDark}"
+                                                VerticalOptions="Center">
+                                            <Grid>
+                                                <Label Text="{Binding Initials}"
+                                                       IsVisible="{Binding HasNoProfileImage}"
+                                                       FontFamily="OpenSansSemibold"
+                                                       FontSize="15"
+                                                       TextColor="{StaticResource PrimaryDark}"
+                                                       HorizontalTextAlignment="Center"
+                                                       VerticalTextAlignment="Center"/>
+                                                <Image Source="{Binding ProfileImagePath}"
+                                                       IsVisible="{Binding HasProfileImage}"
+                                                       Aspect="AspectFill"
+                                                       WidthRequest="44"
+                                                       HeightRequest="44"/>
+                                            </Grid>
+                                        </Border>
+
+                                        <VerticalStackLayout Grid.Column="1" VerticalOptions="Center" Spacing="2">
+                                            <HorizontalStackLayout Spacing="8">
+                                                <Label Text="{Binding DisplayName}" Style="{StaticResource Body2Strong}"/>
+                                                <Border Padding="8,2" StrokeShape="RoundRectangle 8" StrokeThickness="0">
+                                                    <Border.Triggers>
+                                                        <DataTrigger TargetType="Border" Binding="{Binding IsAdmin}" Value="True">
+                                                            <Setter Property="Background" Value="{StaticResource PrimarySoftDark}"/>
+                                                        </DataTrigger>
+                                                        <DataTrigger TargetType="Border" Binding="{Binding IsAdmin}" Value="False">
+                                                            <Setter Property="Background" Value="{StaticResource ProteinSoftDark}"/>
+                                                        </DataTrigger>
+                                                    </Border.Triggers>
+                                                    <Label Text="{Binding RoleDisplay}" FontFamily="OpenSansSemibold" FontSize="11">
+                                                        <Label.Triggers>
+                                                            <DataTrigger TargetType="Label" Binding="{Binding IsAdmin}" Value="True">
+                                                                <Setter Property="TextColor" Value="{StaticResource PrimaryDark}"/>
+                                                            </DataTrigger>
+                                                            <DataTrigger TargetType="Label" Binding="{Binding IsAdmin}" Value="False">
+                                                                <Setter Property="TextColor" Value="{StaticResource ProteinTextDark}"/>
+                                                            </DataTrigger>
+                                                        </Label.Triggers>
+                                                    </Label>
+                                                </Border>
+                                            </HorizontalStackLayout>
+                                            <Label Text="{Binding Email}" Style="{StaticResource Caption2}" TextColor="{StaticResource TextMutedDark}"/>
+                                        </VerticalStackLayout>
+
+                                        <HorizontalStackLayout Grid.Column="2" Spacing="6" VerticalOptions="Center">
+                                            <Button Text="Switch Role"
+                                                    Style="{StaticResource SecondaryButton}"
+                                                    FontSize="12"
+                                                    Padding="10,5"
+                                                    MinimumHeightRequest="34"
+                                                    Command="{Binding ToggleUserRoleCommand, Source={RelativeSource AncestorType={x:Type pageModels:AdminPageModel}}, x:DataType=pageModels:AdminPageModel}"
+                                                    CommandParameter="{Binding .}"/>
+                                            <Button ImageSource="{StaticResource IconDelete}"
+                                                    Background="Transparent"
+                                                    Padding="6"
+                                                    MinimumHeightRequest="34"
+                                                    MinimumWidthRequest="34"
+                                                    Command="{Binding DeleteUserCommand, Source={RelativeSource AncestorType={x:Type pageModels:AdminPageModel}}, x:DataType=pageModels:AdminPageModel}"
+                                                    CommandParameter="{Binding .}"/>
+                                        </HorizontalStackLayout>
+                                    </Grid>
+                                </Border>
+                            </DataTemplate>
+                        </BindableLayout.ItemTemplate>
+                    </VerticalStackLayout>
+                </VerticalStackLayout>
+            </Border>
+
+            <!-- Recipe Moderation Card -->
+            <Border Style="{StaticResource CardStyle}">
+                <VerticalStackLayout Spacing="12">
+                    <Label Text="All Recipes Moderation" Style="{StaticResource Title3}"/>
+
+                    <VerticalStackLayout Spacing="8" BindableLayout.ItemsSource="{Binding Recipes}">
+                        <BindableLayout.ItemTemplate>
+                            <DataTemplate x:DataType="models:Recipe">
+                                <Border Style="{StaticResource SubtleSurfaceStyle}" Padding="12">
+                                    <Grid ColumnDefinitions="*,Auto" ColumnSpacing="10">
+                                        <VerticalStackLayout VerticalOptions="Center" Spacing="2">
+                                            <Label Text="{Binding Name}" Style="{StaticResource Body2Strong}"/>
+                                            <Label Text="{Binding AuthorDisplay}" Style="{StaticResource Caption2}" TextColor="{StaticResource TextMutedDark}"/>
+                                            <Label Text="{Binding MacroSummary}" Style="{StaticResource Caption2}" TextColor="{StaticResource TextSecondaryDark}"/>
+                                        </VerticalStackLayout>
+                                        <HorizontalStackLayout Grid.Column="1" Spacing="6" VerticalOptions="Center">
+                                            <Button Text="Edit"
+                                                    Style="{StaticResource OutlineButton}"
+                                                    FontSize="12"
+                                                    Padding="10,5"
+                                                    MinimumHeightRequest="34"
+                                                    Command="{Binding EditRecipeCommand, Source={RelativeSource AncestorType={x:Type pageModels:AdminPageModel}}, x:DataType=pageModels:AdminPageModel}"
+                                                    CommandParameter="{Binding .}"/>
+                                            <Button ImageSource="{StaticResource IconDelete}"
+                                                    Background="Transparent"
+                                                    Padding="6"
+                                                    MinimumHeightRequest="34"
+                                                    MinimumWidthRequest="34"
+                                                    Command="{Binding DeleteRecipeCommand, Source={RelativeSource AncestorType={x:Type pageModels:AdminPageModel}}, x:DataType=pageModels:AdminPageModel}"
+                                                    CommandParameter="{Binding .}"/>
+                                        </HorizontalStackLayout>
+                                    </Grid>
+                                </Border>
+                            </DataTemplate>
+                        </BindableLayout.ItemTemplate>
+                    </VerticalStackLayout>
+                </VerticalStackLayout>
+            </Border>
+
+            <BoxView HeightRequest="30" BackgroundColor="Transparent"/>
+        </VerticalStackLayout>
+    </ScrollView>
+</ContentPage>

@@ -37,12 +37,17 @@
                                VerticalTextAlignment="Center"/>
                     </Border>
 
-                    <VerticalStackLayout Grid.Column="1" VerticalOptions="Center" Spacing="1">
-                        <Label Text="{Binding CategoryTitle}"
-                               FontFamily="OpenSansSemibold"
-                               FontSize="11"
-                               TextTransform="Uppercase"
-                               TextColor="{StaticResource PrimaryDark}"/>
+                    <VerticalStackLayout Grid.Column="1" VerticalOptions="Center" Spacing="3">
+                        <Border HorizontalOptions="Start"
+                                Padding="8,2"
+                                StrokeShape="RoundRectangle 8"
+                                StrokeThickness="0"
+                                Background="{Binding CategoryColorBrush}">
+                            <Label Text="{Binding CategoryTitle}"
+                                   FontFamily="OpenSansSemibold"
+                                   FontSize="11"
+                                   TextColor="White"/>
+                        </Border>
                         <Label Text="{Binding AuthorDisplay}"
                                Style="{StaticResource Caption2}"
                                TextColor="{StaticResource TextMutedDark}"/>

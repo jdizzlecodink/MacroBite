@@ -4,9 +4,6 @@ using Microsoft.Extensions.Logging;
 
 namespace MacroBite.Data
 {
-    /// <summary>
-    /// Repository class for managing healthy, macro-friendly recipes in the database.
-    /// </summary>
     public class RecipeRepository
     {
         private bool _hasBeenInitialized = false;
@@ -41,6 +38,7 @@ namespace MacroBite.Data
                 createTableCmd.CommandText = @"
             CREATE TABLE IF NOT EXISTS Recipe (
                 ID INTEGER PRIMARY KEY AUTOINCREMENT,
+                OwnerUserID INTEGER NOT NULL DEFAULT 0,
                 Name TEXT NOT NULL,
                 Description TEXT NOT NULL,
                 Icon TEXT NOT NULL,
@@ -69,19 +67,20 @@ namespace MacroBite.Data
         private static Recipe ReadRecipe(SqliteDataReader reader) => new()
         {
             ID = reader.GetInt32(0),
-            Name = reader.GetString(1),
-            Description = reader.GetString(2),
-            Icon = reader.GetString(3),
-            Author = reader.GetString(4),
-            PrepTimeMinutes = reader.GetInt32(5),
-            CookTimeMinutes = reader.GetInt32(6),
-            Servings = reader.GetInt32(7),
-            Calories = reader.GetInt32(8),
-            Protein = reader.GetInt32(9),
-            Carbs = reader.GetInt32(10),
-            Fat = reader.GetInt32(11),
-            IsFavorite = reader.GetBoolean(12),
-            CategoryID = reader.GetInt32(13)
+            OwnerUserID = reader.GetInt32(1),
+            Name = reader.GetString(2),
+            Description = reader.GetString(3),
+            Icon = reader.GetString(4),
+            Author = reader.GetString(5),
+            PrepTimeMinutes = reader.GetInt32(6),
+            CookTimeMinutes = reader.GetInt32(7),
+            Servings = reader.GetInt32(8),
+            Calories = reader.GetInt32(9),
+            Protein = reader.GetInt32(10),
+            Carbs = reader.GetInt32(11),
+            Fat = reader.GetInt32(12),
+            IsFavorite = reader.GetBoolean(13),
+            CategoryID = reader.GetInt32(14)
         };
 
         public async Task<List<Recipe>> ListAsync()
@@ -92,9 +91,10 @@ namespace MacroBite.Data
 
             var selectCmd = connection.CreateCommand();
             selectCmd.CommandText = @"
-                SELECT ID, Name, Description, Icon, Author, PrepTimeMinutes, CookTimeMinutes,
+                SELECT ID, OwnerUserID, Name, Description, Icon, Author, PrepTimeMinutes, CookTimeMinutes,
                        Servings, Calories, Protein, Carbs, Fat, IsFavorite, CategoryID
-                FROM Recipe";
+                FROM Recipe
+                ORDER BY ID DESC";
             var recipes = new List<Recipe>();
 
             await using var reader = await selectCmd.ExecuteReaderAsync();
@@ -125,7 +125,7 @@ namespace MacroBite.Data
 
             var selectCmd = connection.CreateCommand();
             selectCmd.CommandText = @"
-                SELECT ID, Name, Description, Icon, Author, PrepTimeMinutes, CookTimeMinutes,
+                SELECT ID, OwnerUserID, Name, Description, Icon, Author, PrepTimeMinutes, CookTimeMinutes,
                        Servings, Calories, Protein, Carbs, Fat, IsFavorite, CategoryID
                 FROM Recipe WHERE ID = @id";
             selectCmd.Parameters.AddWithValue("@id", id);
@@ -158,7 +158,8 @@ namespace MacroBite.Data
             {
                 command.CommandText = @"
                     UPDATE Recipe
-                    SET Name = @name,
+                    SET OwnerUserID = @ownerUserId,
+                        Name = @name,
                         Description = @description,
                         Icon = @icon,
                         Author = @author,
@@ -178,13 +179,14 @@ namespace MacroBite.Data
             {
                 command.CommandText = @"
                     INSERT INTO Recipe
-                        (Name, Description, Icon, Author, PrepTimeMinutes, CookTimeMinutes,
+                        (OwnerUserID, Name, Description, Icon, Author, PrepTimeMinutes, CookTimeMinutes,
                          Servings, Calories, Protein, Carbs, Fat, IsFavorite, CategoryID)
                     VALUES
-                        (@name, @description, @icon, @author, @prepTime, @cookTime,
+                        (@ownerUserId, @name, @description, @icon, @author, @prepTime, @cookTime,
                          @servings, @calories, @protein, @carbs, @fat, @isFavorite, @categoryId)";
             }
 
+            command.Parameters.AddWithValue("@ownerUserId", recipe.OwnerUserID);
             command.Parameters.AddWithValue("@name", recipe.Name);
             command.Parameters.AddWithValue("@description", recipe.Description);
             command.Parameters.AddWithValue("@icon", recipe.Icon);

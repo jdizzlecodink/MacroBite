@@ -1,6 +1,8 @@
 using CommunityToolkit.Mvvm.ComponentModel;
 using CommunityToolkit.Mvvm.Input;
 using MacroBite.Models;
+using MacroBite.Pages.Modals;
+using MacroBite.Services;
 
 namespace MacroBite.PageModels
 {
@@ -11,6 +13,7 @@ namespace MacroBite.PageModels
         private readonly RecipeRepository _recipeRepository;
         private readonly RecipeItemRepository _recipeItemRepository;
         private readonly DailyLogRepository _dailyLogRepository;
+        private readonly AuthService _authService;
         private readonly ModalErrorHandler _errorHandler;
 
         [ObservableProperty]
@@ -22,18 +25,30 @@ namespace MacroBite.PageModels
         [ObservableProperty]
         private List<DailyLogEntry> _todayLogs = [];
 
-        // Daily Macro Goals (user-customizable)
+        // Daily Macro Goals (per signed-in user)
         [ObservableProperty]
-        private int _targetCalories;
+        private int _targetCalories = 2000;
 
         [ObservableProperty]
-        private int _targetProtein;
+        private int _targetProtein = 150;
 
         [ObservableProperty]
-        private int _targetCarbs;
+        private int _targetCarbs = 200;
 
         [ObservableProperty]
-        private int _targetFat;
+        private int _targetFat = 65;
+
+        [ObservableProperty]
+        private string _targetCaloriesText = "2000";
+
+        [ObservableProperty]
+        private string _targetProteinText = "150";
+
+        [ObservableProperty]
+        private string _targetCarbsText = "200";
+
+        [ObservableProperty]
+        private string _targetFatText = "65";
 
         [ObservableProperty]
         private bool _isEditingGoals;
@@ -89,6 +104,9 @@ namespace MacroBite.PageModels
         private int _averageProtein;
 
         [ObservableProperty]
+        private string _greetingTitle = "Cook Smart, Hit Your Macros";
+
+        [ObservableProperty]
         private bool _isBusy;
 
         [ObservableProperty]
@@ -111,25 +129,38 @@ namespace MacroBite.PageModels
             RecipeRepository recipeRepository,
             RecipeItemRepository recipeItemRepository,
             DailyLogRepository dailyLogRepository,
+            AuthService authService,
             ModalErrorHandler errorHandler)
         {
             _recipeRepository = recipeRepository;
             _recipeItemRepository = recipeItemRepository;
             _dailyLogRepository = dailyLogRepository;
+            _authService = authService;
             _errorHandler = errorHandler;
 
-            LoadGoalsFromPreferences();
+            LoadGoalsFromUser();
         }
 
         partial void OnIsEditingGoalsChanged(bool value) =>
             OnPropertyChanged(nameof(EditGoalsButtonText));
 
-        private void LoadGoalsFromPreferences()
+        private void LoadGoalsFromUser()
         {
-            TargetCalories = Preferences.Default.Get(Constants.TargetCaloriesKey, 2000);
-            TargetProtein = Preferences.Default.Get(Constants.TargetProteinKey, 150);
-            TargetCarbs = Preferences.Default.Get(Constants.TargetCarbsKey, 200);
-            TargetFat = Preferences.Default.Get(Constants.TargetFatKey, 65);
+            var user = _authService.CurrentUser;
+            TargetCalories = user?.TargetCalories ?? 2000;
+            TargetProtein = user?.TargetProtein ?? 150;
+            TargetCarbs = user?.TargetCarbs ?? 200;
+            TargetFat = user?.TargetFat ?? 65;
+
+            TargetCaloriesText = TargetCalories.ToString();
+            TargetProteinText = TargetProtein.ToString();
+            TargetCarbsText = TargetCarbs.ToString();
+            TargetFatText = TargetFat.ToString();
+
+            var firstName = user?.DisplayName?.Split(' ', StringSplitOptions.RemoveEmptyEntries).FirstOrDefault();
+            GreetingTitle = string.IsNullOrWhiteSpace(firstName)
+                ? "Cook Smart, Hit Your Macros"
+                : $"Welcome back, {firstName}";
         }
 
         private void RecalculateDailyProgress()
@@ -168,7 +199,7 @@ namespace MacroBite.PageModels
                 IsBusy = true;
 
                 Today = DateTime.Now.ToString("dddd, MMM d");
-                LoadGoalsFromPreferences();
+                LoadGoalsFromUser();
 
                 var recipes = await _recipeRepository.ListAsync();
                 Recipes = recipes;
@@ -177,8 +208,9 @@ namespace MacroBite.PageModels
                 FavoriteCount = recipes.Count(r => r.IsFavorite);
                 AverageProtein = recipes.Count > 0 ? (int)Math.Round(recipes.Average(r => r.Protein)) : 0;
 
+                int userId = _authService.CurrentUser?.ID ?? 0;
                 var todayKey = DateTime.Today.ToString("yyyy-MM-dd");
-                TodayLogs = await _dailyLogRepository.ListByDateAsync(todayKey);
+                TodayLogs = await _dailyLogRepository.ListByDateAsync(userId, todayKey);
                 RecalculateDailyProgress();
 
                 var allItems = await _recipeItemRepository.ListAsync();
@@ -198,7 +230,7 @@ namespace MacroBite.PageModels
         private void ToggleEditGoals()
         {
             if (IsEditingGoals)
-                LoadGoalsFromPreferences();
+                LoadGoalsFromUser();
 
             IsEditingGoals = !IsEditingGoals;
         }
@@ -206,15 +238,13 @@ namespace MacroBite.PageModels
         [RelayCommand]
         private async Task SaveGoals()
         {
-            TargetCalories = Math.Max(500, TargetCalories);
-            TargetProtein = Math.Max(10, TargetProtein);
-            TargetCarbs = Math.Max(0, TargetCarbs);
-            TargetFat = Math.Max(10, TargetFat);
+            int cals = int.TryParse(TargetCaloriesText, out var c) ? c : 2000;
+            int pro = int.TryParse(TargetProteinText, out var p) ? p : 150;
+            int carbs = int.TryParse(TargetCarbsText, out var cb) ? cb : 200;
+            int fat = int.TryParse(TargetFatText, out var f) ? f : 65;
 
-            Preferences.Default.Set(Constants.TargetCaloriesKey, TargetCalories);
-            Preferences.Default.Set(Constants.TargetProteinKey, TargetProtein);
-            Preferences.Default.Set(Constants.TargetCarbsKey, TargetCarbs);
-            Preferences.Default.Set(Constants.TargetFatKey, TargetFat);
+            await _authService.UpdateDailyGoalsAsync(cals, pro, carbs, fat);
+            LoadGoalsFromUser();
 
             IsEditingGoals = false;
             RecalculateDailyProgress();
@@ -224,8 +254,10 @@ namespace MacroBite.PageModels
         [RelayCommand]
         private async Task LogRecipeToday(Recipe recipe)
         {
+            int userId = _authService.CurrentUser?.ID ?? 0;
             var entry = new DailyLogEntry
             {
+                UserID = userId,
                 DateKey = DateTime.Today.ToString("yyyy-MM-dd"),
                 RecipeID = recipe.ID,
                 RecipeName = recipe.Name,
@@ -237,7 +269,7 @@ namespace MacroBite.PageModels
             };
 
             await _dailyLogRepository.AddAsync(entry);
-            TodayLogs = await _dailyLogRepository.ListByDateAsync(entry.DateKey);
+            TodayLogs = await _dailyLogRepository.ListByDateAsync(userId, entry.DateKey);
             RecalculateDailyProgress();
             await AppShell.DisplayToastAsync($"Logged {recipe.Name} to today's macros!");
         }
@@ -245,15 +277,17 @@ namespace MacroBite.PageModels
         [RelayCommand]
         private async Task DeleteLogEntry(DailyLogEntry entry)
         {
+            int userId = _authService.CurrentUser?.ID ?? 0;
             await _dailyLogRepository.DeleteAsync(entry.ID);
-            TodayLogs = await _dailyLogRepository.ListByDateAsync(DateTime.Today.ToString("yyyy-MM-dd"));
+            TodayLogs = await _dailyLogRepository.ListByDateAsync(userId, DateTime.Today.ToString("yyyy-MM-dd"));
             RecalculateDailyProgress();
         }
 
         [RelayCommand]
         private async Task ClearTodayLogs()
         {
-            await _dailyLogRepository.ClearDateAsync(DateTime.Today.ToString("yyyy-MM-dd"));
+            int userId = _authService.CurrentUser?.ID ?? 0;
+            await _dailyLogRepository.ClearDateAsync(userId, DateTime.Today.ToString("yyyy-MM-dd"));
             TodayLogs = [];
             RecalculateDailyProgress();
             await AppShell.DisplayToastAsync("Today's macro log cleared");
@@ -319,8 +353,23 @@ namespace MacroBite.PageModels
             => Shell.Current.GoToAsync($"recipe?id={recipe.ID}");
 
         [RelayCommand]
-        private Task NavigateToItem(RecipeItem item)
-            => Shell.Current.GoToAsync($"recipeitem?id={item.ID}");
+        private async Task NavigateToItem(RecipeItem item)
+        {
+            var result = await IngredientModalPage.ShowAsync(existingItem: item, allowDelete: true);
+            if (result.Action == ItemModalAction.Confirmed && !string.IsNullOrWhiteSpace(result.Text))
+            {
+                item.Title = result.Text;
+                await _recipeItemRepository.SaveItemAsync(item);
+                MealPrepItems = new(MealPrepItems);
+            }
+            else if (result.Action == ItemModalAction.Deleted)
+            {
+                await _recipeItemRepository.DeleteItemAsync(item);
+                MealPrepItems.Remove(item);
+                MealPrepItems = new(MealPrepItems);
+                OnPropertyChanged(nameof(HasPrepItems));
+            }
+        }
 
         [RelayCommand]
         private async Task CleanCompletedItems()

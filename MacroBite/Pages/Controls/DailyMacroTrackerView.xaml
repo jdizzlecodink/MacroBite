@@ -50,18 +50,30 @@
             <VerticalStackLayout Spacing="12">
                 <Label Text="Customize Daily Targets" Style="{StaticResource Body2Strong}"/>
                 <Grid ColumnDefinitions="*,*,*,*" ColumnSpacing="8">
-                    <sf:SfTextInputLayout Hint="Calories">
-                        <Entry Text="{Binding TargetCalories}" Keyboard="Numeric"/>
-                    </sf:SfTextInputLayout>
-                    <sf:SfTextInputLayout Grid.Column="1" Hint="Protein (g)">
-                        <Entry Text="{Binding TargetProtein}" Keyboard="Numeric"/>
-                    </sf:SfTextInputLayout>
-                    <sf:SfTextInputLayout Grid.Column="2" Hint="Carbs (g)">
-                        <Entry Text="{Binding TargetCarbs}" Keyboard="Numeric"/>
-                    </sf:SfTextInputLayout>
-                    <sf:SfTextInputLayout Grid.Column="3" Hint="Fat (g)">
-                        <Entry Text="{Binding TargetFat}" Keyboard="Numeric"/>
-                    </sf:SfTextInputLayout>
+                    <VerticalStackLayout Spacing="4">
+                        <Label Text="Calories" FontFamily="OpenSansSemibold" FontSize="12" TextColor="{StaticResource CaloriesTextDark}"/>
+                        <Border Padding="10,0" StrokeShape="RoundRectangle 10" Stroke="{StaticResource DarkBorderStrong}" Background="{StaticResource DarkSecondaryBackground}">
+                            <Entry Text="{Binding TargetCaloriesText}" Keyboard="Numeric"/>
+                        </Border>
+                    </VerticalStackLayout>
+                    <VerticalStackLayout Grid.Column="1" Spacing="4">
+                        <Label Text="Protein (g)" FontFamily="OpenSansSemibold" FontSize="12" TextColor="{StaticResource ProteinTextDark}"/>
+                        <Border Padding="10,0" StrokeShape="RoundRectangle 10" Stroke="{StaticResource DarkBorderStrong}" Background="{StaticResource DarkSecondaryBackground}">
+                            <Entry Text="{Binding TargetProteinText}" Keyboard="Numeric"/>
+                        </Border>
+                    </VerticalStackLayout>
+                    <VerticalStackLayout Grid.Column="2" Spacing="4">
+                        <Label Text="Carbs (g)" FontFamily="OpenSansSemibold" FontSize="12" TextColor="{StaticResource CarbsTextDark}"/>
+                        <Border Padding="10,0" StrokeShape="RoundRectangle 10" Stroke="{StaticResource DarkBorderStrong}" Background="{StaticResource DarkSecondaryBackground}">
+                            <Entry Text="{Binding TargetCarbsText}" Keyboard="Numeric"/>
+                        </Border>
+                    </VerticalStackLayout>
+                    <VerticalStackLayout Grid.Column="3" Spacing="4">
+                        <Label Text="Fat (g)" FontFamily="OpenSansSemibold" FontSize="12" TextColor="{StaticResource FatTextDark}"/>
+                        <Border Padding="10,0" StrokeShape="RoundRectangle 10" Stroke="{StaticResource DarkBorderStrong}" Background="{StaticResource DarkSecondaryBackground}">
+                            <Entry Text="{Binding TargetFatText}" Keyboard="Numeric"/>
+                        </Border>
+                    </VerticalStackLayout>
                 </Grid>
                 <Button Text="Save Daily Goals"
                         Command="{Binding SaveGoalsCommand}"

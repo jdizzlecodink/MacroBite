@@ -11,7 +11,7 @@
     <Shell.FlyoutHeader>
         <Border StrokeThickness="0"
                 StrokeShape="RoundRectangle 0,0,20,20"
-                Padding="20,28,20,22"
+                Padding="20,26,20,20"
                 Margin="0,0,0,8">
             <Border.Background>
                 <LinearGradientBrush StartPoint="0,0" EndPoint="1,1">
@@ -19,27 +19,68 @@
                     <GradientStop Color="{StaticResource HeroGradientEnd}" Offset="1.0" />
                 </LinearGradientBrush>
             </Border.Background>
-            <HorizontalStackLayout Spacing="14" VerticalOptions="Center">
-                <Border Padding="10"
-                        StrokeShape="RoundRectangle 14"
-                        StrokeThickness="0"
-                        Background="#26FFFFFF"
-                        VerticalOptions="Center">
+            <Border.GestureRecognizers>
+                <TapGestureRecognizer Tapped="OnFlyoutHeaderTapped"/>
+            </Border.GestureRecognizers>
+            <VerticalStackLayout Spacing="12">
+                <HorizontalStackLayout Spacing="10" VerticalOptions="Center">
                     <Label Text="{x:Static fonts:FluentUI.bowl_salad_24_regular}"
                            FontFamily="{x:Static fonts:FluentUI.FontFamily}"
-                           FontSize="26"
-                           TextColor="White"/>
-                </Border>
-                <VerticalStackLayout VerticalOptions="Center" Spacing="2">
+                           FontSize="20"
+                           TextColor="#D8F3DC"
+                           VerticalOptions="Center"/>
                     <Label Text="MacroBite"
                            FontFamily="OpenSansSemibold"
-                           FontSize="22"
-                           TextColor="White"/>
-                    <Label Text="Healthy Macro Recipes"
-                           FontSize="12"
-                           TextColor="#D8F3DC"/>
-                </VerticalStackLayout>
-            </HorizontalStackLayout>
+                           FontSize="16"
+                           TextColor="#D8F3DC"
+                           VerticalOptions="Center"/>
+                </HorizontalStackLayout>
+
+                <Grid ColumnDefinitions="Auto,*" ColumnSpacing="12">
+                    <!-- User Avatar -->
+                    <Border StrokeShape="RoundRectangle 24"
+                            WidthRequest="48"
+                            HeightRequest="48"
+                            Padding="0"
+                            Stroke="#66FFFFFF"
+                            StrokeThickness="2"
+                            Background="#26FFFFFF"
+                            VerticalOptions="Center">
+                        <Grid>
+                            <Label x:Name="HeaderInitialsLabel"
+                                   Text="MB"
+                                   FontFamily="OpenSansSemibold"
+                                   FontSize="18"
+                                   TextColor="White"
+                                   HorizontalTextAlignment="Center"
+                                   VerticalTextAlignment="Center"/>
+                            <Image x:Name="HeaderAvatarImage"
+                                   IsVisible="False"
+                                   Aspect="AspectFill"
+                                   WidthRequest="48"
+                                   HeightRequest="48"/>
+                        </Grid>
+                    </Border>
+
+                    <VerticalStackLayout Grid.Column="1" VerticalOptions="Center" Spacing="2">
+                        <Label x:Name="HeaderNameLabel"
+                               Text="MacroBite User"
+                               FontFamily="OpenSansSemibold"
+                               FontSize="16"
+                               TextColor="White"
+                               LineBreakMode="TailTruncation"/>
+                        <HorizontalStackLayout Spacing="6">
+                            <Border Padding="7,2" StrokeShape="RoundRectangle 8" StrokeThickness="0" Background="#33FFFFFF">
+                                <Label x:Name="HeaderRoleLabel"
+                                       Text="General User"
+                                       FontFamily="OpenSansSemibold"
+                                       FontSize="11"
+                                       TextColor="White"/>
+                            </Border>
+                        </HorizontalStackLayout>
+                    </VerticalStackLayout>
+                </Grid>
+            </VerticalStackLayout>
         </Border>
     </Shell.FlyoutHeader>
 
@@ -60,5 +101,19 @@
         Icon="{StaticResource IconMeta}"
         ContentTemplate="{DataTemplate pages:ManageMetaPage}"
         Route="manage" />
+
+    <ShellContent
+        Title="Profile"
+        Icon="{StaticResource IconProfile}"
+        ContentTemplate="{DataTemplate pages:ProfilePage}"
+        Route="profile" />
+
+    <ShellContent
+        x:Name="AdminShellContent"
+        Title="Admin Panel"
+        Icon="{StaticResource IconAdmin}"
+        ContentTemplate="{DataTemplate pages:AdminPage}"
+        Route="admin"
+        FlyoutItemIsVisible="False" />
 
 </Shell>

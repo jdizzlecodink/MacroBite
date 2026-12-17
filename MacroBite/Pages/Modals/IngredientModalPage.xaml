@@ -1,0 +1,94 @@
+<?xml version="1.0" encoding="utf-8" ?>
+<ContentPage xmlns="http://schemas.microsoft.com/dotnet/2021/maui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2009/xaml"
+             xmlns:fonts="clr-namespace:Fonts"
+             x:Class="MacroBite.Pages.Modals.IngredientModalPage"
+             BackgroundColor="#B0000000"
+             Shell.PresentationMode="ModalAnimated">
+
+    <Grid Padding="20" VerticalOptions="Center" HorizontalOptions="Center">
+        <Border Style="{StaticResource CardStyle}"
+                MaximumWidthRequest="460"
+                WidthRequest="{OnIdiom 340, Desktop=440}"
+                Padding="20">
+            <VerticalStackLayout Spacing="14">
+
+                <!-- Header -->
+                <Grid ColumnDefinitions="Auto,*,Auto" ColumnSpacing="10">
+                    <Border Padding="9" StrokeShape="RoundRectangle 12" StrokeThickness="0" Background="{StaticResource PrimarySoftDark}">
+                        <Label Text="{x:Static fonts:FluentUI.food_carrot_24_regular}"
+                               FontFamily="{x:Static fonts:FluentUI.FontFamily}"
+                               FontSize="22"
+                               TextColor="{StaticResource PrimaryDark}"/>
+                    </Border>
+                    <VerticalStackLayout Grid.Column="1" VerticalOptions="Center" Spacing="1">
+                        <Label x:Name="HeaderTitleLabel" Text="Add Ingredient" Style="{StaticResource Title3}"/>
+                        <Label Text="Enter quantity, unit, and ingredient name" Style="{StaticResource Caption2}" TextColor="{StaticResource TextMutedDark}"/>
+                    </VerticalStackLayout>
+                    <Button Grid.Column="2"
+                            Text="{x:Static fonts:FluentUI.dismiss_24_regular}"
+                            FontFamily="{x:Static fonts:FluentUI.FontFamily}"
+                            FontSize="18"
+                            Background="Transparent"
+                            TextColor="{StaticResource TextSecondaryDark}"
+                            Padding="6"
+                            Clicked="OnCloseClicked"/>
+                </Grid>
+
+                <!-- Quantity + Ingredient Name -->
+                <Grid ColumnDefinitions="110,*" ColumnSpacing="10">
+                    <VerticalStackLayout Spacing="4">
+                        <Label Text="Amount" Style="{StaticResource Caption1Strong}" TextColor="{StaticResource TextSecondaryDark}"/>
+                        <Border Padding="10,0" StrokeShape="RoundRectangle 12" Stroke="{StaticResource DarkBorderStrong}" Background="{StaticResource DarkSurfaceSubtle}">
+                            <Entry x:Name="AmountEntry" Placeholder="e.g. 200" TextChanged="OnFieldsChanged"/>
+                        </Border>
+                    </VerticalStackLayout>
+
+                    <VerticalStackLayout Grid.Column="1" Spacing="4">
+                        <Label Text="Ingredient" Style="{StaticResource Caption1Strong}" TextColor="{StaticResource TextSecondaryDark}"/>
+                        <Border Padding="10,0" StrokeShape="RoundRectangle 12" Stroke="{StaticResource DarkBorderStrong}" Background="{StaticResource DarkSurfaceSubtle}">
+                            <Entry x:Name="IngredientEntry" Placeholder="e.g. Chicken breast" TextChanged="OnFieldsChanged"/>
+                        </Border>
+                    </VerticalStackLayout>
+                </Grid>
+
+                <!-- Quick Unit Chips -->
+                <VerticalStackLayout Spacing="6">
+                    <Label Text="Unit" Style="{StaticResource Caption1Strong}" TextColor="{StaticResource TextSecondaryDark}"/>
+                    <FlexLayout x:Name="UnitsContainer"
+                                Direction="Row"
+                                Wrap="Wrap"
+                                AlignItems="Center"
+                                JustifyContent="Start"/>
+                </VerticalStackLayout>
+
+                <!-- Live Formatted Preview -->
+                <Border Style="{StaticResource SubtleSurfaceStyle}" Padding="12,10">
+                    <HorizontalStackLayout Spacing="8">
+                        <Label Text="Preview:" Style="{StaticResource Caption1Strong}" TextColor="{StaticResource TextMutedDark}" VerticalOptions="Center"/>
+                        <Label x:Name="PreviewLabel" Text="Enter an ingredient above..." Style="{StaticResource Body2Strong}" TextColor="{StaticResource PrimaryDark}" VerticalOptions="Center"/>
+                    </HorizontalStackLayout>
+                </Border>
+
+                <!-- Error Label -->
+                <Label x:Name="ErrorLabel" IsVisible="False" FontSize="13" TextColor="{StaticResource FavoriteColor}"/>
+
+                <!-- Single Streamlined Primary Action -->
+                <VerticalStackLayout Spacing="8">
+                    <Button x:Name="ConfirmButton"
+                            Text="Add Ingredient"
+                            HeightRequest="46"
+                            Clicked="OnConfirmClicked"/>
+
+                    <Button x:Name="DeleteButton"
+                            Text="Delete Ingredient"
+                            IsVisible="False"
+                            BackgroundColor="{StaticResource FavoriteSoftDark}"
+                            TextColor="{StaticResource FavoriteColor}"
+                            Clicked="OnDeleteClicked"/>
+                </VerticalStackLayout>
+
+            </VerticalStackLayout>
+        </Border>
+    </Grid>
+</ContentPage>

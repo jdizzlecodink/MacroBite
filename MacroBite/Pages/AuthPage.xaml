@@ -1,0 +1,220 @@
+<?xml version="1.0" encoding="utf-8" ?>
+<ContentPage xmlns="http://schemas.microsoft.com/dotnet/2021/maui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2009/xaml"
+             xmlns:pageModels="clr-namespace:MacroBite.PageModels"
+             xmlns:fonts="clr-namespace:Fonts"
+             x:Class="MacroBite.Pages.AuthPage"
+             x:DataType="pageModels:AuthPageModel"
+             BackgroundColor="{StaticResource DarkBackground}">
+
+    <ScrollView>
+        <Grid Padding="24,36" VerticalOptions="Center" HorizontalOptions="Center">
+            <VerticalStackLayout MaximumWidthRequest="440"
+                                 WidthRequest="{OnIdiom 340, Desktop=420}"
+                                 Spacing="18">
+
+                <!-- Brand Header -->
+                <VerticalStackLayout Spacing="8" HorizontalOptions="Center">
+                    <Border Padding="16"
+                            StrokeShape="RoundRectangle 22"
+                            StrokeThickness="0"
+                            HorizontalOptions="Center">
+                        <Border.Background>
+                            <LinearGradientBrush StartPoint="0,0" EndPoint="1,1">
+                                <GradientStop Color="{StaticResource HeroGradientStart}" Offset="0.0"/>
+                                <GradientStop Color="{StaticResource HeroGradientEnd}" Offset="1.0"/>
+                            </LinearGradientBrush>
+                        </Border.Background>
+                        <Label Text="{x:Static fonts:FluentUI.bowl_salad_24_regular}"
+                               FontFamily="{x:Static fonts:FluentUI.FontFamily}"
+                               FontSize="36"
+                               TextColor="White"/>
+                    </Border>
+
+                    <Label Text="MacroBite" Style="{StaticResource Title1}" HorizontalTextAlignment="Center"/>
+                    <Label Text="Sign in or create an account to manage recipes &amp; daily macros"
+                           Style="{StaticResource Body2}"
+                           TextColor="{StaticResource TextSecondaryDark}"
+                           HorizontalTextAlignment="Center"/>
+                </VerticalStackLayout>
+
+                <!-- Auth Card -->
+                <Border Style="{StaticResource CardStyle}" Padding="20">
+                    <VerticalStackLayout Spacing="16">
+
+                        <!-- Mode Switcher -->
+                        <Border Style="{StaticResource SubtleSurfaceStyle}" Padding="4" StrokeShape="RoundRectangle 14">
+                            <Grid ColumnDefinitions="*,*" ColumnSpacing="4">
+                                <Button Text="Sign In"
+                                        Command="{Binding SwitchToSignInCommand}"
+                                        CornerRadius="10"
+                                        MinimumHeightRequest="40"
+                                        FontSize="14">
+                                    <Button.Triggers>
+                                        <DataTrigger TargetType="Button" Binding="{Binding IsSignInMode}" Value="True">
+                                            <Setter Property="BackgroundColor" Value="{StaticResource Primary}"/>
+                                            <Setter Property="TextColor" Value="White"/>
+                                        </DataTrigger>
+                                        <DataTrigger TargetType="Button" Binding="{Binding IsSignInMode}" Value="False">
+                                            <Setter Property="BackgroundColor" Value="Transparent"/>
+                                            <Setter Property="TextColor" Value="{StaticResource TextSecondaryDark}"/>
+                                        </DataTrigger>
+                                    </Button.Triggers>
+                                </Button>
+
+                                <Button Grid.Column="1"
+                                        Text="Create Account"
+                                        Command="{Binding SwitchToSignUpCommand}"
+                                        CornerRadius="10"
+                                        MinimumHeightRequest="40"
+                                        FontSize="14">
+                                    <Button.Triggers>
+                                        <DataTrigger TargetType="Button" Binding="{Binding IsSignUpMode}" Value="True">
+                                            <Setter Property="BackgroundColor" Value="{StaticResource Primary}"/>
+                                            <Setter Property="TextColor" Value="White"/>
+                                        </DataTrigger>
+                                        <DataTrigger TargetType="Button" Binding="{Binding IsSignUpMode}" Value="False">
+                                            <Setter Property="BackgroundColor" Value="Transparent"/>
+                                            <Setter Property="TextColor" Value="{StaticResource TextSecondaryDark}"/>
+                                        </DataTrigger>
+                                    </Button.Triggers>
+                                </Button>
+                            </Grid>
+                        </Border>
+
+                        <!-- Error Banner -->
+                        <Border IsVisible="{Binding HasError}"
+                                Padding="12,10"
+                                StrokeShape="RoundRectangle 12"
+                                StrokeThickness="1"
+                                Stroke="{StaticResource FavoriteColor}"
+                                Background="{StaticResource FavoriteSoftDark}">
+                            <Label Text="{Binding ErrorMessage}"
+                                   FontSize="13"
+                                   TextColor="#FDA4AF"/>
+                        </Border>
+
+                        <!-- SIGN IN FORM -->
+                        <VerticalStackLayout Spacing="12" IsVisible="{Binding IsSignInMode}">
+                            <VerticalStackLayout Spacing="4">
+                                <Label Text="Username or Email" Style="{StaticResource Caption1Strong}" TextColor="{StaticResource TextSecondaryDark}"/>
+                                <Border Padding="12,0" StrokeShape="RoundRectangle 12" Stroke="{StaticResource DarkBorderStrong}" Background="{StaticResource DarkSurfaceSubtle}">
+                                    <Entry Text="{Binding LoginIdentifier}" Placeholder="chef_alex or alex@email.com"/>
+                                </Border>
+                            </VerticalStackLayout>
+
+                            <VerticalStackLayout Spacing="4">
+                                <Label Text="Password" Style="{StaticResource Caption1Strong}" TextColor="{StaticResource TextSecondaryDark}"/>
+                                <Border Padding="12,0" StrokeShape="RoundRectangle 12" Stroke="{StaticResource DarkBorderStrong}" Background="{StaticResource DarkSurfaceSubtle}">
+                                    <Entry Text="{Binding LoginPassword}" IsPassword="True" Placeholder="Enter your password"/>
+                                </Border>
+                            </VerticalStackLayout>
+
+                            <Button Text="Sign In"
+                                    Command="{Binding SignInCommand}"
+                                    HeightRequest="48"
+                                    Margin="0,6,0,0"/>
+                        </VerticalStackLayout>
+
+                        <!-- CREATE ACCOUNT FORM -->
+                        <VerticalStackLayout Spacing="12" IsVisible="{Binding IsSignUpMode}">
+                            <VerticalStackLayout Spacing="4">
+                                <Label Text="Full Name" Style="{StaticResource Caption1Strong}" TextColor="{StaticResource TextSecondaryDark}"/>
+                                <Border Padding="12,0" StrokeShape="RoundRectangle 12" Stroke="{StaticResource DarkBorderStrong}" Background="{StaticResource DarkSurfaceSubtle}">
+                                    <Entry Text="{Binding DisplayName}" Placeholder="e.g. Jordan Smith"/>
+                                </Border>
+                            </VerticalStackLayout>
+
+                            <Grid ColumnDefinitions="*,*" ColumnSpacing="10">
+                                <VerticalStackLayout Spacing="4">
+                                    <Label Text="Username" Style="{StaticResource Caption1Strong}" TextColor="{StaticResource TextSecondaryDark}"/>
+                                    <Border Padding="12,0" StrokeShape="RoundRectangle 12" Stroke="{StaticResource DarkBorderStrong}" Background="{StaticResource DarkSurfaceSubtle}">
+                                        <Entry Text="{Binding Username}" Placeholder="jordansmith"/>
+                                    </Border>
+                                </VerticalStackLayout>
+                                <VerticalStackLayout Grid.Column="1" Spacing="4">
+                                    <Label Text="Email" Style="{StaticResource Caption1Strong}" TextColor="{StaticResource TextSecondaryDark}"/>
+                                    <Border Padding="12,0" StrokeShape="RoundRectangle 12" Stroke="{StaticResource DarkBorderStrong}" Background="{StaticResource DarkSurfaceSubtle}">
+                                        <Entry Text="{Binding Email}" Keyboard="Email" Placeholder="you@email.com"/>
+                                    </Border>
+                                </VerticalStackLayout>
+                            </Grid>
+
+                            <Grid ColumnDefinitions="*,*" ColumnSpacing="10">
+                                <VerticalStackLayout Spacing="4">
+                                    <Label Text="Password" Style="{StaticResource Caption1Strong}" TextColor="{StaticResource TextSecondaryDark}"/>
+                                    <Border Padding="12,0" StrokeShape="RoundRectangle 12" Stroke="{StaticResource DarkBorderStrong}" Background="{StaticResource DarkSurfaceSubtle}">
+                                        <Entry Text="{Binding RegisterPassword}" IsPassword="True" Placeholder="Min 6 chars"/>
+                                    </Border>
+                                </VerticalStackLayout>
+                                <VerticalStackLayout Grid.Column="1" Spacing="4">
+                                    <Label Text="Confirm Password" Style="{StaticResource Caption1Strong}" TextColor="{StaticResource TextSecondaryDark}"/>
+                                    <Border Padding="12,0" StrokeShape="RoundRectangle 12" Stroke="{StaticResource DarkBorderStrong}" Background="{StaticResource DarkSurfaceSubtle}">
+                                        <Entry Text="{Binding ConfirmPassword}" IsPassword="True" Placeholder="Repeat password"/>
+                                    </Border>
+                                </VerticalStackLayout>
+                            </Grid>
+
+                            <!-- Account Role Selector -->
+                            <VerticalStackLayout Spacing="6" Margin="0,2,0,0">
+                                <Label Text="Account Role" Style="{StaticResource Caption1Strong}" TextColor="{StaticResource TextSecondaryDark}"/>
+                                <Grid ColumnDefinitions="*,*" ColumnSpacing="10">
+                                    <Button Text="General User"
+                                            Command="{Binding SelectGeneralUserRoleCommand}"
+                                            CornerRadius="12"
+                                            BorderWidth="1"
+                                            FontSize="13">
+                                        <Button.Triggers>
+                                            <DataTrigger TargetType="Button" Binding="{Binding IsGeneralUserRoleSelected}" Value="True">
+                                                <Setter Property="BackgroundColor" Value="{StaticResource ProteinSoftDark}"/>
+                                                <Setter Property="BorderColor" Value="{StaticResource ProteinColor}"/>
+                                                <Setter Property="TextColor" Value="{StaticResource ProteinTextDark}"/>
+                                            </DataTrigger>
+                                            <DataTrigger TargetType="Button" Binding="{Binding IsGeneralUserRoleSelected}" Value="False">
+                                                <Setter Property="BackgroundColor" Value="{StaticResource DarkSurfaceSubtle}"/>
+                                                <Setter Property="BorderColor" Value="{StaticResource DarkBorderStrong}"/>
+                                                <Setter Property="TextColor" Value="{StaticResource TextSecondaryDark}"/>
+                                            </DataTrigger>
+                                        </Button.Triggers>
+                                    </Button>
+
+                                    <Button Grid.Column="1"
+                                            Text="Admin"
+                                            Command="{Binding SelectAdminRoleCommand}"
+                                            CornerRadius="12"
+                                            BorderWidth="1"
+                                            FontSize="13">
+                                        <Button.Triggers>
+                                            <DataTrigger TargetType="Button" Binding="{Binding IsAdminRoleSelected}" Value="True">
+                                                <Setter Property="BackgroundColor" Value="{StaticResource PrimarySoftDark}"/>
+                                                <Setter Property="BorderColor" Value="{StaticResource PrimaryDark}"/>
+                                                <Setter Property="TextColor" Value="{StaticResource PrimaryDark}"/>
+                                            </DataTrigger>
+                                            <DataTrigger TargetType="Button" Binding="{Binding IsAdminRoleSelected}" Value="False">
+                                                <Setter Property="BackgroundColor" Value="{StaticResource DarkSurfaceSubtle}"/>
+                                                <Setter Property="BorderColor" Value="{StaticResource DarkBorderStrong}"/>
+                                                <Setter Property="TextColor" Value="{StaticResource TextSecondaryDark}"/>
+                                            </DataTrigger>
+                                        </Button.Triggers>
+                                    </Button>
+                                </Grid>
+
+                                <Border Style="{StaticResource SubtleSurfaceStyle}" Padding="10,8">
+                                    <Label Text="{Binding SelectedRoleDescription}"
+                                           Style="{StaticResource Caption2}"
+                                           TextColor="{StaticResource TextSecondaryDark}"/>
+                                </Border>
+                            </VerticalStackLayout>
+
+                            <Button Text="Create Account"
+                                    Command="{Binding CreateAccountCommand}"
+                                    HeightRequest="48"
+                                    Margin="0,4,0,0"/>
+                        </VerticalStackLayout>
+
+                    </VerticalStackLayout>
+                </Border>
+            </VerticalStackLayout>
+        </Grid>
+    </ScrollView>
+</ContentPage>

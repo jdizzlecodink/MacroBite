@@ -1,0 +1,259 @@
+<?xml version="1.0" encoding="utf-8" ?>
+<ContentPage xmlns="http://schemas.microsoft.com/dotnet/2021/maui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2009/xaml"
+             xmlns:pageModels="clr-namespace:MacroBite.PageModels"
+             xmlns:fonts="clr-namespace:Fonts"
+             xmlns:toolkit="http://schemas.microsoft.com/dotnet/2022/maui/toolkit"
+             x:Class="MacroBite.Pages.ProfilePage"
+             x:DataType="pageModels:ProfilePageModel"
+             x:Name="UserProfilePage"
+             Title="Profile">
+
+    <ContentPage.Behaviors>
+        <toolkit:EventToCommandBehavior
+            BindingContext="{Binding Path=BindingContext, Source={x:Reference UserProfilePage}, x:DataType=ContentPage}"
+            EventName="Appearing"
+            Command="{Binding AppearingCommand}" />
+    </ContentPage.Behaviors>
+
+    <ScrollView>
+        <VerticalStackLayout Padding="{StaticResource LayoutPadding}" Spacing="16">
+
+            <!-- Profile Header & Avatar Card -->
+            <Border Style="{StaticResource CardStyle}" Padding="20">
+                <VerticalStackLayout Spacing="14" HorizontalOptions="Center">
+                    <!-- Circular Avatar -->
+                    <Grid HorizontalOptions="Center" WidthRequest="108" HeightRequest="108">
+                        <Border StrokeShape="RoundRectangle 54"
+                                Stroke="{StaticResource PrimaryDark}"
+                                StrokeThickness="3"
+                                Padding="0"
+                                WidthRequest="104"
+                                HeightRequest="104"
+                                Background="{StaticResource PrimarySoftDark}">
+                            <Grid>
+                                <Label Text="{Binding Initials}"
+                                       IsVisible="{Binding HasNoProfileImage}"
+                                       FontFamily="OpenSansSemibold"
+                                       FontSize="34"
+                                       TextColor="{StaticResource PrimaryDark}"
+                                       HorizontalTextAlignment="Center"
+                                       VerticalTextAlignment="Center"/>
+                                <Image Source="{Binding ProfileImagePath}"
+                                       IsVisible="{Binding HasProfileImage}"
+                                       Aspect="AspectFill"
+                                       WidthRequest="104"
+                                       HeightRequest="104"/>
+                            </Grid>
+                        </Border>
+
+                        <!-- Camera Overlay Button -->
+                        <Button Text="{x:Static fonts:FluentUI.camera_24_regular}"
+                                FontFamily="{x:Static fonts:FluentUI.FontFamily}"
+                                FontSize="16"
+                                WidthRequest="34"
+                                HeightRequest="34"
+                                MinimumWidthRequest="34"
+                                MinimumHeightRequest="34"
+                                Padding="0"
+                                CornerRadius="17"
+                                BackgroundColor="{StaticResource Primary}"
+                                TextColor="White"
+                                HorizontalOptions="End"
+                                VerticalOptions="End"
+                                Command="{Binding PickProfilePhotoCommand}"/>
+                    </Grid>
+
+                    <!-- Name, Handle, Role Badge -->
+                    <VerticalStackLayout Spacing="4" HorizontalOptions="Center">
+                        <Label Text="{Binding DisplayName}" Style="{StaticResource Title2}" HorizontalTextAlignment="Center"/>
+                        <Label Text="{Binding HandleDisplay}" Style="{StaticResource Body2}" TextColor="{StaticResource TextSecondaryDark}" HorizontalTextAlignment="Center"/>
+
+                        <HorizontalStackLayout Spacing="8" HorizontalOptions="Center" Margin="0,4,0,0">
+                            <Border Padding="10,3" StrokeShape="RoundRectangle 10" StrokeThickness="0">
+                                <Border.Triggers>
+                                    <DataTrigger TargetType="Border" Binding="{Binding IsAdmin}" Value="True">
+                                        <Setter Property="Background" Value="{StaticResource PrimarySoftDark}"/>
+                                    </DataTrigger>
+                                    <DataTrigger TargetType="Border" Binding="{Binding IsAdmin}" Value="False">
+                                        <Setter Property="Background" Value="{StaticResource ProteinSoftDark}"/>
+                                    </DataTrigger>
+                                </Border.Triggers>
+                                <Label Text="{Binding RoleDisplay}" FontFamily="OpenSansSemibold" FontSize="12">
+                                    <Label.Triggers>
+                                        <DataTrigger TargetType="Label" Binding="{Binding IsAdmin}" Value="True">
+                                            <Setter Property="TextColor" Value="{StaticResource PrimaryDark}"/>
+                                        </DataTrigger>
+                                        <DataTrigger TargetType="Label" Binding="{Binding IsAdmin}" Value="False">
+                                            <Setter Property="TextColor" Value="{StaticResource ProteinTextDark}"/>
+                                        </DataTrigger>
+                                    </Label.Triggers>
+                                </Label>
+                            </Border>
+
+                            <Label Text="{Binding MemberSince}" Style="{StaticResource Caption2}" TextColor="{StaticResource TextMutedDark}" VerticalOptions="Center"/>
+                        </HorizontalStackLayout>
+                    </VerticalStackLayout>
+
+                    <!-- Photo Actions -->
+                    <HorizontalStackLayout Spacing="10" HorizontalOptions="Center">
+                        <Button Text="Change Photo" Style="{StaticResource SecondaryButton}" Command="{Binding PickProfilePhotoCommand}"/>
+                        <Button Text="Remove Photo" Style="{StaticResource OutlineButton}" IsVisible="{Binding HasProfileImage}" Command="{Binding RemoveProfilePhotoCommand}"/>
+                    </HorizontalStackLayout>
+                </VerticalStackLayout>
+            </Border>
+
+            <!-- Personal Stats -->
+            <Grid ColumnDefinitions="*,*,*" ColumnSpacing="10">
+                <Border Style="{StaticResource CardStyle}" Padding="14">
+                    <VerticalStackLayout HorizontalOptions="Center" Spacing="2">
+                        <Label Text="{Binding RecipesCreatedCount}" Style="{StaticResource Title2}" HorizontalTextAlignment="Center" TextColor="{StaticResource PrimaryDark}"/>
+                        <Label Text="My Recipes" Style="{StaticResource Caption2}" TextColor="{StaticResource TextSecondaryDark}" HorizontalTextAlignment="Center"/>
+                    </VerticalStackLayout>
+                </Border>
+                <Border Grid.Column="1" Style="{StaticResource CardStyle}" Padding="14">
+                    <VerticalStackLayout HorizontalOptions="Center" Spacing="2">
+                        <Label Text="{Binding FavoritesCount}" Style="{StaticResource Title2}" HorizontalTextAlignment="Center" TextColor="{StaticResource FavoriteColor}"/>
+                        <Label Text="Favorites" Style="{StaticResource Caption2}" TextColor="{StaticResource TextSecondaryDark}" HorizontalTextAlignment="Center"/>
+                    </VerticalStackLayout>
+                </Border>
+                <Border Grid.Column="2" Style="{StaticResource CardStyle}" Padding="14">
+                    <VerticalStackLayout HorizontalOptions="Center" Spacing="2">
+                        <Label Text="{Binding MealsLoggedTodayCount}" Style="{StaticResource Title2}" HorizontalTextAlignment="Center" TextColor="{StaticResource CaloriesTextDark}"/>
+                        <Label Text="Logged Today" Style="{StaticResource Caption2}" TextColor="{StaticResource TextSecondaryDark}" HorizontalTextAlignment="Center"/>
+                    </VerticalStackLayout>
+                </Border>
+            </Grid>
+
+            <!-- Personal Information Card -->
+            <Border Style="{StaticResource CardStyle}">
+                <VerticalStackLayout Spacing="12">
+                    <Label Text="Personal Information" Style="{StaticResource Title3}"/>
+
+                    <Grid ColumnDefinitions="*,*" ColumnSpacing="10">
+                        <VerticalStackLayout Spacing="4">
+                            <Label Text="Display Name" Style="{StaticResource Caption1Strong}" TextColor="{StaticResource TextSecondaryDark}"/>
+                            <Border Padding="12,0" StrokeShape="RoundRectangle 12" Stroke="{StaticResource DarkBorderStrong}" Background="{StaticResource DarkSurfaceSubtle}">
+                                <Entry Text="{Binding DisplayName}" Placeholder="Your name"/>
+                            </Border>
+                        </VerticalStackLayout>
+
+                        <VerticalStackLayout Grid.Column="1" Spacing="4">
+                            <Label Text="Email" Style="{StaticResource Caption1Strong}" TextColor="{StaticResource TextSecondaryDark}"/>
+                            <Border Padding="12,0" StrokeShape="RoundRectangle 12" Stroke="{StaticResource DarkBorderStrong}" Background="{StaticResource DarkSurfaceSubtle}">
+                                <Entry Text="{Binding Email}" Keyboard="Email" Placeholder="you@email.com"/>
+                            </Border>
+                        </VerticalStackLayout>
+                    </Grid>
+
+                    <VerticalStackLayout Spacing="4">
+                        <Label Text="Bio / About Me" Style="{StaticResource Caption1Strong}" TextColor="{StaticResource TextSecondaryDark}"/>
+                        <Border Padding="12,4" StrokeShape="RoundRectangle 12" Stroke="{StaticResource DarkBorderStrong}" Background="{StaticResource DarkSurfaceSubtle}">
+                            <Editor Text="{Binding Bio}" Placeholder="Share your fitness journey or favorite macro-friendly foods..." AutoSize="TextChanges" MinimumHeightRequest="70"/>
+                        </Border>
+                    </VerticalStackLayout>
+
+                    <Grid ColumnDefinitions="*,*" ColumnSpacing="10">
+                        <VerticalStackLayout Spacing="4">
+                            <Label Text="Fitness Goal" Style="{StaticResource Caption1Strong}" TextColor="{StaticResource TextSecondaryDark}"/>
+                            <Border Padding="12,0" StrokeShape="RoundRectangle 12" Stroke="{StaticResource DarkBorderStrong}" Background="{StaticResource DarkSurfaceSubtle}">
+                                <Picker ItemsSource="{Binding FitnessGoals}" SelectedItem="{Binding FitnessGoal}"/>
+                            </Border>
+                        </VerticalStackLayout>
+
+                        <VerticalStackLayout Grid.Column="1" Spacing="4">
+                            <Label Text="Dietary Preference" Style="{StaticResource Caption1Strong}" TextColor="{StaticResource TextSecondaryDark}"/>
+                            <Border Padding="12,0" StrokeShape="RoundRectangle 12" Stroke="{StaticResource DarkBorderStrong}" Background="{StaticResource DarkSurfaceSubtle}">
+                                <Picker ItemsSource="{Binding DietaryPreferences}" SelectedItem="{Binding DietaryPreference}"/>
+                            </Border>
+                        </VerticalStackLayout>
+                    </Grid>
+
+                    <Button Text="Save Profile" Command="{Binding SaveProfileCommand}" Margin="0,4,0,0"/>
+                </VerticalStackLayout>
+            </Border>
+
+            <!-- Daily Macro Targets Card -->
+            <Border Style="{StaticResource CardStyle}">
+                <VerticalStackLayout Spacing="12">
+                    <Label Text="Personal Daily Macro Targets" Style="{StaticResource Title3}"/>
+
+                    <Grid ColumnDefinitions="*,*,*,*" ColumnSpacing="8">
+                        <VerticalStackLayout Spacing="4">
+                            <Label Text="Calories" FontFamily="OpenSansSemibold" FontSize="12" TextColor="{StaticResource CaloriesTextDark}"/>
+                            <Border Padding="10,0" StrokeShape="RoundRectangle 10" Stroke="{StaticResource DarkBorderStrong}" Background="{StaticResource DarkSurfaceSubtle}">
+                                <Entry Text="{Binding TargetCaloriesText}" Keyboard="Numeric"/>
+                            </Border>
+                        </VerticalStackLayout>
+                        <VerticalStackLayout Grid.Column="1" Spacing="4">
+                            <Label Text="Protein (g)" FontFamily="OpenSansSemibold" FontSize="12" TextColor="{StaticResource ProteinTextDark}"/>
+                            <Border Padding="10,0" StrokeShape="RoundRectangle 10" Stroke="{StaticResource DarkBorderStrong}" Background="{StaticResource DarkSurfaceSubtle}">
+                                <Entry Text="{Binding TargetProteinText}" Keyboard="Numeric"/>
+                            </Border>
+                        </VerticalStackLayout>
+                        <VerticalStackLayout Grid.Column="2" Spacing="4">
+                            <Label Text="Carbs (g)" FontFamily="OpenSansSemibold" FontSize="12" TextColor="{StaticResource CarbsTextDark}"/>
+                            <Border Padding="10,0" StrokeShape="RoundRectangle 10" Stroke="{StaticResource DarkBorderStrong}" Background="{StaticResource DarkSurfaceSubtle}">
+                                <Entry Text="{Binding TargetCarbsText}" Keyboard="Numeric"/>
+                            </Border>
+                        </VerticalStackLayout>
+                        <VerticalStackLayout Grid.Column="3" Spacing="4">
+                            <Label Text="Fat (g)" FontFamily="OpenSansSemibold" FontSize="12" TextColor="{StaticResource FatTextDark}"/>
+                            <Border Padding="10,0" StrokeShape="RoundRectangle 10" Stroke="{StaticResource DarkBorderStrong}" Background="{StaticResource DarkSurfaceSubtle}">
+                                <Entry Text="{Binding TargetFatText}" Keyboard="Numeric"/>
+                            </Border>
+                        </VerticalStackLayout>
+                    </Grid>
+
+                    <Button Text="Save Daily Macro Targets" Style="{StaticResource SecondaryButton}" Command="{Binding SaveMacroGoalsCommand}"/>
+                </VerticalStackLayout>
+            </Border>
+
+            <!-- Account Security Card -->
+            <Border Style="{StaticResource CardStyle}">
+                <VerticalStackLayout Spacing="12">
+                    <Label Text="Security &amp; Password" Style="{StaticResource Title3}"/>
+
+                    <VerticalStackLayout Spacing="4">
+                        <Label Text="Current Password" Style="{StaticResource Caption1Strong}" TextColor="{StaticResource TextSecondaryDark}"/>
+                        <Border Padding="12,0" StrokeShape="RoundRectangle 12" Stroke="{StaticResource DarkBorderStrong}" Background="{StaticResource DarkSurfaceSubtle}">
+                            <Entry Text="{Binding CurrentPassword}" IsPassword="True" Placeholder="Enter current password"/>
+                        </Border>
+                    </VerticalStackLayout>
+
+                    <Grid ColumnDefinitions="*,*" ColumnSpacing="10">
+                        <VerticalStackLayout Spacing="4">
+                            <Label Text="New Password" Style="{StaticResource Caption1Strong}" TextColor="{StaticResource TextSecondaryDark}"/>
+                            <Border Padding="12,0" StrokeShape="RoundRectangle 12" Stroke="{StaticResource DarkBorderStrong}" Background="{StaticResource DarkSurfaceSubtle}">
+                                <Entry Text="{Binding NewPassword}" IsPassword="True" Placeholder="Min 6 characters"/>
+                            </Border>
+                        </VerticalStackLayout>
+
+                        <VerticalStackLayout Grid.Column="1" Spacing="4">
+                            <Label Text="Confirm New Password" Style="{StaticResource Caption1Strong}" TextColor="{StaticResource TextSecondaryDark}"/>
+                            <Border Padding="12,0" StrokeShape="RoundRectangle 12" Stroke="{StaticResource DarkBorderStrong}" Background="{StaticResource DarkSurfaceSubtle}">
+                                <Entry Text="{Binding ConfirmNewPassword}" IsPassword="True" Placeholder="Repeat new password"/>
+                            </Border>
+                        </VerticalStackLayout>
+                    </Grid>
+
+                    <Button Text="Update Password" Style="{StaticResource OutlineButton}" Command="{Binding ChangePasswordCommand}"/>
+                </VerticalStackLayout>
+            </Border>
+
+            <!-- Session & Account Danger Zone -->
+            <Grid ColumnDefinitions="*,*" ColumnSpacing="12">
+                <Button Text="Sign Out"
+                        Style="{StaticResource OutlineButton}"
+                        Command="{Binding SignOutCommand}"/>
+                <Button Grid.Column="1"
+                        Text="Delete Account"
+                        BackgroundColor="{StaticResource FavoriteSoftDark}"
+                        TextColor="{StaticResource FavoriteColor}"
+                        Command="{Binding DeleteAccountCommand}"/>
+            </Grid>
+
+            <BoxView HeightRequest="30" BackgroundColor="Transparent"/>
+        </VerticalStackLayout>
+    </ScrollView>
+</ContentPage>

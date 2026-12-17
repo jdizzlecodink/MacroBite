@@ -3,7 +3,6 @@
              xmlns:x="http://schemas.microsoft.com/winfx/2009/xaml"
              xmlns:pageModels="clr-namespace:MacroBite.PageModels"
              xmlns:models="clr-namespace:MacroBite.Models"
-             xmlns:sf="clr-namespace:Syncfusion.Maui.Toolkit.TextInputLayout;assembly=Syncfusion.Maui.Toolkit"
              xmlns:chart="clr-namespace:Syncfusion.Maui.Toolkit.Charts;assembly=Syncfusion.Maui.Toolkit"
              xmlns:controls="clr-namespace:MacroBite.Pages.Controls"
              xmlns:fonts="clr-namespace:Fonts"
@@ -84,6 +83,25 @@
         <ScrollView>
             <VerticalStackLayout Padding="{StaticResource LayoutPadding}" Spacing="16">
 
+                <!-- RBAC Read-Only Banner for General Users viewing another user's recipe -->
+                <Border IsVisible="{Binding IsReadOnly}"
+                        Padding="14,10"
+                        StrokeShape="RoundRectangle 14"
+                        Stroke="{StaticResource ProteinColor}"
+                        Background="{StaticResource ProteinSoftDark}">
+                    <HorizontalStackLayout Spacing="10">
+                        <Label Text="{x:Static fonts:FluentUI.lock_closed_24_regular}"
+                               FontFamily="{x:Static fonts:FluentUI.FontFamily}"
+                               FontSize="18"
+                               TextColor="{StaticResource ProteinTextDark}"
+                               VerticalOptions="Center"/>
+                        <Label Text="Viewing another user's recipe (read-only). You can still favorite, share, log macros, and check off steps."
+                               Style="{StaticResource Caption1}"
+                               TextColor="{StaticResource ProteinTextDark}"
+                               VerticalOptions="Center"/>
+                    </HorizontalStackLayout>
+                </Border>
+
                 <!-- 1. Live Macro Breakdown Card -->
                 <Border Style="{StaticResource CardStyle}">
                     <VerticalStackLayout Spacing="12">
@@ -128,31 +146,25 @@
                         </chart:SfCircularChart>
 
                         <Grid ColumnDefinitions="*,*,*" ColumnSpacing="8">
-                            <Border Style="{StaticResource MacroPillBase}" Padding="8,8"
-                                    Background="{StaticResource ProteinSoftDark}">
+                            <Border Style="{StaticResource MacroPillBase}" Padding="8,8" Background="{StaticResource ProteinSoftDark}">
                                 <VerticalStackLayout HorizontalOptions="Center" Spacing="1">
                                     <Label Text="{Binding Protein, StringFormat='{0}g'}" FontFamily="OpenSansSemibold" FontSize="16" HorizontalTextAlignment="Center"
                                            TextColor="{StaticResource ProteinTextDark}"/>
-                                    <Label Text="Protein" FontSize="11" HorizontalTextAlignment="Center"
-                                           TextColor="{StaticResource TextSecondaryDark}"/>
+                                    <Label Text="Protein" FontSize="11" HorizontalTextAlignment="Center" TextColor="{StaticResource TextSecondaryDark}"/>
                                 </VerticalStackLayout>
                             </Border>
-                            <Border Grid.Column="1" Style="{StaticResource MacroPillBase}" Padding="8,8"
-                                    Background="{StaticResource CarbsSoftDark}">
+                            <Border Grid.Column="1" Style="{StaticResource MacroPillBase}" Padding="8,8" Background="{StaticResource CarbsSoftDark}">
                                 <VerticalStackLayout HorizontalOptions="Center" Spacing="1">
                                     <Label Text="{Binding Carbs, StringFormat='{0}g'}" FontFamily="OpenSansSemibold" FontSize="16" HorizontalTextAlignment="Center"
                                            TextColor="{StaticResource CarbsTextDark}"/>
-                                    <Label Text="Carbs" FontSize="11" HorizontalTextAlignment="Center"
-                                           TextColor="{StaticResource TextSecondaryDark}"/>
+                                    <Label Text="Carbs" FontSize="11" HorizontalTextAlignment="Center" TextColor="{StaticResource TextSecondaryDark}"/>
                                 </VerticalStackLayout>
                             </Border>
-                            <Border Grid.Column="2" Style="{StaticResource MacroPillBase}" Padding="8,8"
-                                    Background="{StaticResource FatSoftDark}">
+                            <Border Grid.Column="2" Style="{StaticResource MacroPillBase}" Padding="8,8" Background="{StaticResource FatSoftDark}">
                                 <VerticalStackLayout HorizontalOptions="Center" Spacing="1">
                                     <Label Text="{Binding Fat, StringFormat='{0}g'}" FontFamily="OpenSansSemibold" FontSize="16" HorizontalTextAlignment="Center"
                                            TextColor="{StaticResource FatTextDark}"/>
-                                    <Label Text="Fat" FontSize="11" HorizontalTextAlignment="Center"
-                                           TextColor="{StaticResource TextSecondaryDark}"/>
+                                    <Label Text="Fat" FontSize="11" HorizontalTextAlignment="Center" TextColor="{StaticResource TextSecondaryDark}"/>
                                 </VerticalStackLayout>
                             </Border>
                         </Grid>
@@ -169,123 +181,178 @@
                     <VerticalStackLayout Spacing="12">
                         <Label Text="Recipe Details" Style="{StaticResource Title3}"/>
 
-                        <sf:SfTextInputLayout Hint="Recipe Name">
-                            <Entry Text="{Binding Name}" />
-                        </sf:SfTextInputLayout>
+                        <VerticalStackLayout Spacing="4">
+                            <Label Text="Recipe Name" Style="{StaticResource Caption1Strong}" TextColor="{StaticResource TextSecondaryDark}"/>
+                            <Border Padding="12,0" StrokeShape="RoundRectangle 12" Stroke="{StaticResource DarkBorderStrong}" Background="{StaticResource DarkSurfaceSubtle}">
+                                <Entry Text="{Binding Name}" Placeholder="e.g. Grilled Lemon Herb Chicken" IsEnabled="{Binding CanEdit}"/>
+                            </Border>
+                        </VerticalStackLayout>
 
-                        <sf:SfTextInputLayout Hint="Description">
-                            <Editor Text="{Binding Description}" AutoSize="TextChanges" MinimumHeightRequest="64" />
-                        </sf:SfTextInputLayout>
+                        <VerticalStackLayout Spacing="4">
+                            <Label Text="Description" Style="{StaticResource Caption1Strong}" TextColor="{StaticResource TextSecondaryDark}"/>
+                            <Border Padding="12,4" StrokeShape="RoundRectangle 12" Stroke="{StaticResource DarkBorderStrong}" Background="{StaticResource DarkSurfaceSubtle}">
+                                <Editor Text="{Binding Description}" Placeholder="Short summary of flavor, texture, and macros..." AutoSize="TextChanges" MinimumHeightRequest="64" IsEnabled="{Binding CanEdit}"/>
+                            </Border>
+                        </VerticalStackLayout>
 
                         <Grid ColumnDefinitions="*,*" ColumnSpacing="10">
-                            <sf:SfTextInputLayout Hint="Author / Chef">
-                                <Entry Text="{Binding Author}" />
-                            </sf:SfTextInputLayout>
+                            <VerticalStackLayout Spacing="4">
+                                <Label Text="Author / Chef" Style="{StaticResource Caption1Strong}" TextColor="{StaticResource TextSecondaryDark}"/>
+                                <Border Padding="12,0" StrokeShape="RoundRectangle 12" Stroke="{StaticResource DarkBorderStrong}" Background="{StaticResource DarkSurfaceSubtle}">
+                                    <Entry Text="{Binding Author}" IsEnabled="{Binding CanEdit}"/>
+                                </Border>
+                            </VerticalStackLayout>
 
-                            <sf:SfTextInputLayout Grid.Column="1" Hint="Meal Type">
-                                <Picker
-                                    ItemsSource="{Binding Categories}"
-                                    SelectedItem="{Binding Category}"
-                                    SelectedIndex="{Binding CategoryIndex}" />
-                            </sf:SfTextInputLayout>
+                            <VerticalStackLayout Grid.Column="1" Spacing="4">
+                                <Label Text="Meal Type" Style="{StaticResource Caption1Strong}" TextColor="{StaticResource TextSecondaryDark}"/>
+                                <Border Padding="12,0" StrokeShape="RoundRectangle 12" Stroke="{StaticResource DarkBorderStrong}" Background="{StaticResource DarkSurfaceSubtle}">
+                                    <Picker ItemsSource="{Binding Categories}"
+                                            SelectedItem="{Binding Category}"
+                                            SelectedIndex="{Binding CategoryIndex}"
+                                            IsEnabled="{Binding CanEdit}"/>
+                                </Border>
+                            </VerticalStackLayout>
                         </Grid>
                     </VerticalStackLayout>
                 </Border>
 
-                <!-- 3. Macros & Timing Card -->
+                <!-- 3. Nutrition & Timing Card (Clean explicit color-coded labels, live auto-calc kcal) -->
                 <Border Style="{StaticResource CardStyle}">
-                    <VerticalStackLayout Spacing="12">
+                    <VerticalStackLayout Spacing="14">
                         <Grid ColumnDefinitions="*,Auto">
-                            <Label Text="Nutrition &amp; Timing" Style="{StaticResource Title3}" VerticalOptions="Center"/>
+                            <VerticalStackLayout Spacing="1" VerticalOptions="Center">
+                                <Label Text="Nutrition &amp; Timing" Style="{StaticResource Title3}"/>
+                                <Label Text="Calories auto-update as you edit P, C, or F"
+                                       Style="{StaticResource Caption2}"
+                                       TextColor="{StaticResource TextMutedDark}"/>
+                            </VerticalStackLayout>
                             <Button Grid.Column="1"
-                                    Text="Auto-Calc kcal"
+                                    Text="Recalc kcal"
+                                    IsVisible="{Binding CanEdit}"
                                     Command="{Binding AutoCalculateCaloriesCommand}"
-                                    Style="{StaticResource SecondaryButton}"/>
+                                    Style="{StaticResource SecondaryButton}"
+                                    Padding="12,6"
+                                    MinimumHeightRequest="34"
+                                    FontSize="12"
+                                    VerticalOptions="Center"/>
                         </Grid>
 
                         <Grid ColumnDefinitions="*,*,*,*" ColumnSpacing="8">
-                            <sf:SfTextInputLayout Hint="Calories">
-                                <Entry Text="{Binding Calories}" Keyboard="Numeric" />
-                            </sf:SfTextInputLayout>
-                            <sf:SfTextInputLayout Grid.Column="1" Hint="Protein (g)">
-                                <Entry Text="{Binding Protein}" Keyboard="Numeric" />
-                            </sf:SfTextInputLayout>
-                            <sf:SfTextInputLayout Grid.Column="2" Hint="Carbs (g)">
-                                <Entry Text="{Binding Carbs}" Keyboard="Numeric" />
-                            </sf:SfTextInputLayout>
-                            <sf:SfTextInputLayout Grid.Column="3" Hint="Fat (g)">
-                                <Entry Text="{Binding Fat}" Keyboard="Numeric" />
-                            </sf:SfTextInputLayout>
+                            <VerticalStackLayout Spacing="4">
+                                <Label Text="Calories" FontFamily="OpenSansSemibold" FontSize="12" TextColor="{StaticResource CaloriesTextDark}"/>
+                                <Border Padding="10,0" StrokeShape="RoundRectangle 10" Stroke="{StaticResource DarkBorderStrong}" Background="{StaticResource DarkSurfaceSubtle}">
+                                    <Entry Text="{Binding CaloriesText}" Keyboard="Numeric" Placeholder="0" IsEnabled="{Binding CanEdit}"/>
+                                </Border>
+                            </VerticalStackLayout>
+
+                            <VerticalStackLayout Grid.Column="1" Spacing="4">
+                                <Label Text="Protein (g)" FontFamily="OpenSansSemibold" FontSize="12" TextColor="{StaticResource ProteinTextDark}"/>
+                                <Border Padding="10,0" StrokeShape="RoundRectangle 10" Stroke="{StaticResource DarkBorderStrong}" Background="{StaticResource DarkSurfaceSubtle}">
+                                    <Entry Text="{Binding ProteinText}" Keyboard="Numeric" Placeholder="0" IsEnabled="{Binding CanEdit}"/>
+                                </Border>
+                            </VerticalStackLayout>
+
+                            <VerticalStackLayout Grid.Column="2" Spacing="4">
+                                <Label Text="Carbs (g)" FontFamily="OpenSansSemibold" FontSize="12" TextColor="{StaticResource CarbsTextDark}"/>
+                                <Border Padding="10,0" StrokeShape="RoundRectangle 10" Stroke="{StaticResource DarkBorderStrong}" Background="{StaticResource DarkSurfaceSubtle}">
+                                    <Entry Text="{Binding CarbsText}" Keyboard="Numeric" Placeholder="0" IsEnabled="{Binding CanEdit}"/>
+                                </Border>
+                            </VerticalStackLayout>
+
+                            <VerticalStackLayout Grid.Column="3" Spacing="4">
+                                <Label Text="Fat (g)" FontFamily="OpenSansSemibold" FontSize="12" TextColor="{StaticResource FatTextDark}"/>
+                                <Border Padding="10,0" StrokeShape="RoundRectangle 10" Stroke="{StaticResource DarkBorderStrong}" Background="{StaticResource DarkSurfaceSubtle}">
+                                    <Entry Text="{Binding FatText}" Keyboard="Numeric" Placeholder="0" IsEnabled="{Binding CanEdit}"/>
+                                </Border>
+                            </VerticalStackLayout>
                         </Grid>
 
                         <Grid ColumnDefinitions="*,*,*" ColumnSpacing="8">
-                            <sf:SfTextInputLayout Hint="Prep (min)">
-                                <Entry Text="{Binding PrepTimeMinutes}" Keyboard="Numeric" />
-                            </sf:SfTextInputLayout>
-                            <sf:SfTextInputLayout Grid.Column="1" Hint="Cook (min)">
-                                <Entry Text="{Binding CookTimeMinutes}" Keyboard="Numeric" />
-                            </sf:SfTextInputLayout>
-                            <sf:SfTextInputLayout Grid.Column="2" Hint="Servings">
-                                <Entry Text="{Binding Servings}" Keyboard="Numeric" />
-                            </sf:SfTextInputLayout>
+                            <VerticalStackLayout Spacing="4">
+                                <Label Text="Prep (min)" Style="{StaticResource Caption1Strong}" TextColor="{StaticResource TextSecondaryDark}"/>
+                                <Border Padding="10,0" StrokeShape="RoundRectangle 10" Stroke="{StaticResource DarkBorderStrong}" Background="{StaticResource DarkSurfaceSubtle}">
+                                    <Entry Text="{Binding PrepTimeText}" Keyboard="Numeric" Placeholder="10" IsEnabled="{Binding CanEdit}"/>
+                                </Border>
+                            </VerticalStackLayout>
+
+                            <VerticalStackLayout Grid.Column="1" Spacing="4">
+                                <Label Text="Cook (min)" Style="{StaticResource Caption1Strong}" TextColor="{StaticResource TextSecondaryDark}"/>
+                                <Border Padding="10,0" StrokeShape="RoundRectangle 10" Stroke="{StaticResource DarkBorderStrong}" Background="{StaticResource DarkSurfaceSubtle}">
+                                    <Entry Text="{Binding CookTimeText}" Keyboard="Numeric" Placeholder="15" IsEnabled="{Binding CanEdit}"/>
+                                </Border>
+                            </VerticalStackLayout>
+
+                            <VerticalStackLayout Grid.Column="2" Spacing="4">
+                                <Label Text="Servings" Style="{StaticResource Caption1Strong}" TextColor="{StaticResource TextSecondaryDark}"/>
+                                <Border Padding="10,0" StrokeShape="RoundRectangle 10" Stroke="{StaticResource DarkBorderStrong}" Background="{StaticResource DarkSurfaceSubtle}">
+                                    <Entry Text="{Binding ServingsText}" Keyboard="Numeric" Placeholder="2" IsEnabled="{Binding CanEdit}"/>
+                                </Border>
+                            </VerticalStackLayout>
                         </Grid>
                     </VerticalStackLayout>
                 </Border>
 
-                <!-- 4. Icon & Dietary Tags Card -->
+                <!-- 4. Dish Icon & Dietary Tags Card (Selected icon matches containing card background!) -->
                 <Border Style="{StaticResource CardStyle}">
                     <VerticalStackLayout Spacing="12">
                         <Label Text="Dish Icon" Style="{StaticResource Title3}"/>
-                        <CollectionView
-                            HeightRequest="54"
-                            SelectionMode="Single"
-                            SelectedItem="{Binding Icon}"
-                            ItemsSource="{Binding Icons}">
-                            <CollectionView.ItemTemplate>
-                                <DataTemplate x:DataType="models:IconData">
-                                    <Border Padding="10,6"
-                                            StrokeShape="RoundRectangle 12"
-                                            StrokeThickness="1"
-                                            Stroke="{StaticResource DarkBorder}"
-                                            Background="{StaticResource DarkSurfaceSubtle}">
-                                        <VisualStateManager.VisualStateGroups>
-                                            <VisualStateGroup x:Name="CommonStates">
-                                                <VisualState x:Name="Normal">
-                                                    <VisualState.Setters>
-                                                        <Setter TargetName="SelectedIndicator" Property="BoxView.IsVisible" Value="False"/>
-                                                    </VisualState.Setters>
-                                                </VisualState>
-                                                <VisualState x:Name="Selected">
-                                                    <VisualState.Setters>
-                                                        <Setter Property="Background" Value="{StaticResource PrimarySoftDark}"/>
-                                                        <Setter Property="Stroke" Value="{StaticResource Primary}"/>
-                                                        <Setter TargetName="SelectedIndicator" Property="BoxView.IsVisible" Value="True"/>
-                                                    </VisualState.Setters>
-                                                </VisualState>
-                                            </VisualStateGroup>
-                                        </VisualStateManager.VisualStateGroups>
 
-                                        <Grid RowDefinitions="Auto,3" RowSpacing="3">
-                                            <Label
-                                                Text="{Binding Icon}"
-                                                FontFamily="{x:Static fonts:FluentUI.FontFamily}"
-                                                FontSize="24"
-                                                VerticalOptions="Center"
-                                                HorizontalOptions="Center"
-                                                SemanticProperties.Description="{Binding Description}"
-                                                TextColor="{StaticResource LightOnDarkBackground}"/>
-                                            <BoxView x:Name="SelectedIndicator" Color="{StaticResource Primary}" HeightRequest="3" CornerRadius="2" HorizontalOptions="Fill" Grid.Row="1"/>
+                        <FlexLayout Direction="Row"
+                                    Wrap="Wrap"
+                                    AlignItems="Center"
+                                    JustifyContent="Start"
+                                    BindableLayout.ItemsSource="{Binding Icons}">
+                            <BindableLayout.ItemTemplate>
+                                <DataTemplate x:DataType="models:IconData">
+                                    <Border Padding="12,8"
+                                            Margin="0,0,10,10"
+                                            StrokeShape="RoundRectangle 12"
+                                            Background="{StaticResource DarkSecondaryBackground}">
+                                        <Border.GestureRecognizers>
+                                            <TapGestureRecognizer
+                                                Command="{Binding SelectIconCommand, Source={RelativeSource AncestorType={x:Type pageModels:RecipeDetailPageModel}}, x:DataType=pageModels:RecipeDetailPageModel}"
+                                                CommandParameter="{Binding .}"/>
+                                        </Border.GestureRecognizers>
+                                        <Border.Triggers>
+                                            <DataTrigger TargetType="Border" Binding="{Binding IsSelected}" Value="True">
+                                                <Setter Property="Stroke" Value="{StaticResource PrimaryDark}"/>
+                                                <Setter Property="StrokeThickness" Value="2"/>
+                                            </DataTrigger>
+                                            <DataTrigger TargetType="Border" Binding="{Binding IsSelected}" Value="False">
+                                                <Setter Property="Stroke" Value="{StaticResource DarkBorder}"/>
+                                                <Setter Property="StrokeThickness" Value="1"/>
+                                            </DataTrigger>
+                                        </Border.Triggers>
+
+                                        <Grid RowDefinitions="Auto,3" RowSpacing="4">
+                                            <Label Text="{Binding Icon}"
+                                                   FontFamily="{x:Static fonts:FluentUI.FontFamily}"
+                                                   FontSize="24"
+                                                   VerticalOptions="Center"
+                                                   HorizontalOptions="Center"
+                                                   SemanticProperties.Description="{Binding Description}">
+                                                <Label.Triggers>
+                                                    <DataTrigger TargetType="Label" Binding="{Binding IsSelected}" Value="True">
+                                                        <Setter Property="TextColor" Value="{StaticResource PrimaryDark}"/>
+                                                    </DataTrigger>
+                                                    <DataTrigger TargetType="Label" Binding="{Binding IsSelected}" Value="False">
+                                                        <Setter Property="TextColor" Value="{StaticResource TextSecondaryDark}"/>
+                                                    </DataTrigger>
+                                                </Label.Triggers>
+                                            </Label>
+                                            <BoxView Color="{StaticResource PrimaryDark}"
+                                                     HeightRequest="3"
+                                                     CornerRadius="2"
+                                                     HorizontalOptions="Fill"
+                                                     Grid.Row="1"
+                                                     IsVisible="{Binding IsSelected}"/>
                                         </Grid>
                                     </Border>
                                 </DataTemplate>
-                            </CollectionView.ItemTemplate>
-                            <CollectionView.ItemsLayout>
-                                <LinearItemsLayout Orientation="Horizontal" ItemSpacing="10"/>
-                            </CollectionView.ItemsLayout>
-                        </CollectionView>
+                            </BindableLayout.ItemTemplate>
+                        </FlexLayout>
 
-                        <BoxView HeightRequest="1"
-                                 BackgroundColor="{StaticResource DarkBorder}"/>
+                        <BoxView HeightRequest="1" BackgroundColor="{StaticResource DarkBorder}"/>
 
                         <Label Text="Dietary Tags" Style="{StaticResource Title3}"/>
                         <FlexLayout Direction="Row"
@@ -300,6 +367,7 @@
                 <!-- Save & Log Actions -->
                 <Grid ColumnDefinitions="*,Auto" ColumnSpacing="10">
                     <Button Text="Save Recipe"
+                            IsVisible="{Binding CanEdit}"
                             HeightRequest="{OnIdiom 50, Desktop=54}"
                             Command="{Binding SaveCommand}" />
                     <Button Grid.Column="1"
@@ -309,7 +377,7 @@
                             Command="{Binding LogTodayCommand}" />
                 </Grid>
 
-                <!-- 5. Ingredients Section -->
+                <!-- 5. Ingredients Section (Discrete Modal) -->
                 <Grid ColumnDefinitions="*,Auto,Auto" ColumnSpacing="8" Margin="0,6,0,0">
                     <Label Text="Ingredients" Style="{StaticResource Title2}" VerticalOptions="Center"/>
                     <ImageButton Grid.Column="1"
@@ -323,36 +391,54 @@
                                  SemanticProperties.Description="Reset checked items"/>
                     <Button Grid.Column="2"
                             Text="+ Ingredient"
+                            IsVisible="{Binding CanEdit}"
                             Command="{Binding AddIngredientCommand}"
                             Style="{StaticResource SecondaryButton}"
                             VerticalOptions="Center"/>
                 </Grid>
 
+                <Border Style="{StaticResource SubtleSurfaceStyle}"
+                        IsVisible="{Binding HasNoIngredients}"
+                        Padding="14,12">
+                    <Label Text="No ingredients added yet. Tap '+ Ingredient' to add one."
+                           Style="{StaticResource Caption1}"
+                           TextColor="{StaticResource TextMutedDark}"/>
+                </Border>
+
                 <VerticalStackLayout
                     Spacing="10"
                     BindableLayout.ItemsSource="{Binding Ingredients}">
                     <BindableLayout.ItemTemplate>
-                        <DataTemplate>
+                        <DataTemplate x:DataType="models:RecipeItem">
                             <controls:RecipeItemView ItemCompletedCommand="{Binding ItemCompletedCommand, Source={RelativeSource AncestorType={x:Type pageModels:RecipeDetailPageModel}}, x:DataType=pageModels:RecipeDetailPageModel}" />
                         </DataTemplate>
                     </BindableLayout.ItemTemplate>
                 </VerticalStackLayout>
 
-                <!-- 6. Cooking Instructions Section -->
+                <!-- 6. Cooking Instructions Section (Discrete Modal) -->
                 <Grid ColumnDefinitions="*,Auto" Margin="0,6,0,0">
                     <Label Text="Cooking Instructions" Style="{StaticResource Title2}" VerticalOptions="Center"/>
                     <Button Grid.Column="1"
                             Text="+ Step"
+                            IsVisible="{Binding CanEdit}"
                             Command="{Binding AddStepCommand}"
                             Style="{StaticResource SecondaryButton}"
                             VerticalOptions="Center"/>
                 </Grid>
 
+                <Border Style="{StaticResource SubtleSurfaceStyle}"
+                        IsVisible="{Binding HasNoSteps}"
+                        Padding="14,12">
+                    <Label Text="No cooking instructions added yet. Tap '+ Step' to add one."
+                           Style="{StaticResource Caption1}"
+                           TextColor="{StaticResource TextMutedDark}"/>
+                </Border>
+
                 <VerticalStackLayout
                     Spacing="10"
                     BindableLayout.ItemsSource="{Binding Steps}">
                     <BindableLayout.ItemTemplate>
-                        <DataTemplate>
+                        <DataTemplate x:DataType="models:RecipeItem">
                             <controls:RecipeItemView ItemCompletedCommand="{Binding ItemCompletedCommand, Source={RelativeSource AncestorType={x:Type pageModels:RecipeDetailPageModel}}, x:DataType=pageModels:RecipeDetailPageModel}" />
                         </DataTemplate>
                     </BindableLayout.ItemTemplate>

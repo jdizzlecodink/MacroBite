@@ -13,6 +13,11 @@ namespace MacroBite.Models
         public int RecipeID { get; set; }
 
         [JsonIgnore]
-        public string KindLabel => IsStep ? "Step" : "Ingredient";
+        public int DisplayOrder { get; set; }
+
+        [JsonIgnore]
+        public string KindLabel => IsStep
+            ? (DisplayOrder > 0 ? $"Step {DisplayOrder}" : "Step")
+            : "Ingredient";
     }
 }

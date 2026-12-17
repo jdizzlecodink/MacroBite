@@ -60,6 +60,18 @@
                      Color="{StaticResource LightOnDarkBackground}"
                      Size="{StaticResource IconSize}" />
 
+    <FontImageSource x:Key="IconProfile"
+                     Glyph="{x:Static f:FluentUI.person_24_regular}"
+                     FontFamily="{x:Static f:FluentUI.FontFamily}"
+                     Color="{StaticResource LightOnDarkBackground}"
+                     Size="{StaticResource IconSize}" />
+
+    <FontImageSource x:Key="IconAdmin"
+                     Glyph="{x:Static f:FluentUI.shield_keyhole_24_regular}"
+                     FontFamily="{x:Static f:FluentUI.FontFamily}"
+                     Color="{StaticResource PrimaryDark}"
+                     Size="{StaticResource IconSize}" />
+
     <FontImageSource x:Key="IconShare"
                      Glyph="{x:Static f:FluentUI.share_24_regular}"
                      FontFamily="{x:Static f:FluentUI.FontFamily}"

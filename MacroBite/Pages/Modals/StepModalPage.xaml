@@ -1,0 +1,82 @@
+<?xml version="1.0" encoding="utf-8" ?>
+<ContentPage xmlns="http://schemas.microsoft.com/dotnet/2021/maui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2009/xaml"
+             xmlns:fonts="clr-namespace:Fonts"
+             x:Class="MacroBite.Pages.Modals.StepModalPage"
+             BackgroundColor="#B0000000"
+             Shell.PresentationMode="ModalAnimated">
+
+    <Grid Padding="20" VerticalOptions="Center" HorizontalOptions="Center">
+        <Border Style="{StaticResource CardStyle}"
+                MaximumWidthRequest="480"
+                WidthRequest="{OnIdiom 340, Desktop=460}"
+                Padding="20">
+            <VerticalStackLayout Spacing="14">
+
+                <!-- Header -->
+                <Grid ColumnDefinitions="Auto,*,Auto" ColumnSpacing="10">
+                    <Border Padding="10,6" StrokeShape="RoundRectangle 12" StrokeThickness="0" Background="{StaticResource PrimarySoftDark}">
+                        <Label x:Name="StepBadgeLabel"
+                               Text="Step 1"
+                               FontFamily="OpenSansSemibold"
+                               FontSize="14"
+                               TextColor="{StaticResource PrimaryDark}"/>
+                    </Border>
+                    <VerticalStackLayout Grid.Column="1" VerticalOptions="Center" Spacing="1">
+                        <Label x:Name="HeaderTitleLabel" Text="Add Cooking Step" Style="{StaticResource Title3}"/>
+                        <Label Text="Write a clear instruction for this step" Style="{StaticResource Caption2}" TextColor="{StaticResource TextMutedDark}"/>
+                    </VerticalStackLayout>
+                    <Button Grid.Column="2"
+                            Text="{x:Static fonts:FluentUI.dismiss_24_regular}"
+                            FontFamily="{x:Static fonts:FluentUI.FontFamily}"
+                            FontSize="18"
+                            Background="Transparent"
+                            TextColor="{StaticResource TextSecondaryDark}"
+                            Padding="6"
+                            Clicked="OnCloseClicked"/>
+                </Grid>
+
+                <!-- Step Instruction Editor -->
+                <VerticalStackLayout Spacing="4">
+                    <Label Text="Instruction" Style="{StaticResource Caption1Strong}" TextColor="{StaticResource TextSecondaryDark}"/>
+                    <Border Padding="12,6" StrokeShape="RoundRectangle 12" Stroke="{StaticResource DarkBorderStrong}" Background="{StaticResource DarkSurfaceSubtle}">
+                        <Editor x:Name="InstructionEditor"
+                                Placeholder="e.g., Sear chicken breast for 6 minutes per side until golden brown and 165°F internal temp."
+                                AutoSize="TextChanges"
+                                MinimumHeightRequest="100"
+                                TextChanged="OnTextChanged"/>
+                    </Border>
+                </VerticalStackLayout>
+
+                <!-- Quick Duration Helpers -->
+                <VerticalStackLayout Spacing="6">
+                    <Label Text="Quick Time Insert (optional)" Style="{StaticResource Caption2}" TextColor="{StaticResource TextMutedDark}"/>
+                    <HorizontalStackLayout Spacing="8">
+                        <Button Text="+ 2 min" Style="{StaticResource OutlineButton}" Padding="10,4" MinimumHeightRequest="32" FontSize="12" Clicked="OnTimeChipClicked"/>
+                        <Button Text="+ 5 min" Style="{StaticResource OutlineButton}" Padding="10,4" MinimumHeightRequest="32" FontSize="12" Clicked="OnTimeChipClicked"/>
+                        <Button Text="+ 10 min" Style="{StaticResource OutlineButton}" Padding="10,4" MinimumHeightRequest="32" FontSize="12" Clicked="OnTimeChipClicked"/>
+                        <Button Text="+ 15 min" Style="{StaticResource OutlineButton}" Padding="10,4" MinimumHeightRequest="32" FontSize="12" Clicked="OnTimeChipClicked"/>
+                    </HorizontalStackLayout>
+                </VerticalStackLayout>
+
+                <Label x:Name="ErrorLabel" IsVisible="False" FontSize="13" TextColor="{StaticResource FavoriteColor}"/>
+
+                <!-- Single Streamlined Primary Action -->
+                <VerticalStackLayout Spacing="8">
+                    <Button x:Name="ConfirmButton"
+                            Text="Add Step"
+                            HeightRequest="46"
+                            Clicked="OnConfirmClicked"/>
+
+                    <Button x:Name="DeleteButton"
+                            Text="Delete Step"
+                            IsVisible="False"
+                            BackgroundColor="{StaticResource FavoriteSoftDark}"
+                            TextColor="{StaticResource FavoriteColor}"
+                            Clicked="OnDeleteClicked"/>
+                </VerticalStackLayout>
+
+            </VerticalStackLayout>
+        </Border>
+    </Grid>
+</ContentPage>

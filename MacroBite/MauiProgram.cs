@@ -32,18 +32,31 @@ namespace MacroBite
             builder.Services.AddLogging(configure => configure.AddDebug());
 #endif
 
+            // Data & Services
+            builder.Services.AddSingleton<UserRepository>();
             builder.Services.AddSingleton<RecipeRepository>();
             builder.Services.AddSingleton<RecipeItemRepository>();
             builder.Services.AddSingleton<CategoryRepository>();
             builder.Services.AddSingleton<TagRepository>();
             builder.Services.AddSingleton<DailyLogRepository>();
+            builder.Services.AddSingleton<AuthService>();
             builder.Services.AddSingleton<ModalErrorHandler>();
+
+            // Shell & Auth
+            builder.Services.AddTransient<AppShell>();
+            builder.Services.AddTransient<AuthPageModel>();
+            builder.Services.AddTransient<AuthPage>();
+
+            // PageModels & Pages
             builder.Services.AddSingleton<MainPageModel>();
             builder.Services.AddSingleton<RecipeListPageModel>();
             builder.Services.AddSingleton<ManageMetaPageModel>();
+            builder.Services.AddTransient<ProfilePageModel>();
+            builder.Services.AddTransient<ProfilePage>();
+            builder.Services.AddTransient<AdminPageModel>();
+            builder.Services.AddTransient<AdminPage>();
 
             builder.Services.AddTransientWithShellRoute<RecipeDetailPage, RecipeDetailPageModel>("recipe");
-            builder.Services.AddTransientWithShellRoute<RecipeItemDetailPage, RecipeItemDetailPageModel>("recipeitem");
 
             return builder.Build();
         }

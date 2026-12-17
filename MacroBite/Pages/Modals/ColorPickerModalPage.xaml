@@ -1,0 +1,109 @@
+<?xml version="1.0" encoding="utf-8" ?>
+<ContentPage xmlns="http://schemas.microsoft.com/dotnet/2021/maui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2009/xaml"
+             xmlns:fonts="clr-namespace:Fonts"
+             x:Class="MacroBite.Pages.Modals.ColorPickerModalPage"
+             BackgroundColor="#B0000000"
+             Shell.PresentationMode="ModalAnimated">
+
+    <Grid Padding="20" VerticalOptions="Center" HorizontalOptions="Center">
+        <Border Style="{StaticResource CardStyle}"
+                MaximumWidthRequest="440"
+                WidthRequest="{OnIdiom 340, Desktop=420}"
+                Padding="20">
+            <VerticalStackLayout Spacing="16">
+
+                <!-- Modal Header -->
+                <Grid ColumnDefinitions="Auto,*,Auto" ColumnSpacing="10">
+                    <Border Padding="8" StrokeShape="RoundRectangle 10" StrokeThickness="0" Background="{StaticResource PrimarySoftDark}">
+                        <Label Text="{x:Static fonts:FluentUI.color_24_regular}"
+                               FontFamily="{x:Static fonts:FluentUI.FontFamily}"
+                               FontSize="20"
+                               TextColor="{StaticResource PrimaryDark}"/>
+                    </Border>
+                    <VerticalStackLayout Grid.Column="1" VerticalOptions="Center" Spacing="1">
+                        <Label x:Name="ModalTitleLabel" Text="Choose Color" Style="{StaticResource Title3}"/>
+                        <Label Text="Tap a swatch or fine-tune with sliders" Style="{StaticResource Caption2}" TextColor="{StaticResource TextMutedDark}"/>
+                    </VerticalStackLayout>
+                    <Button Grid.Column="2"
+                            Text="{x:Static fonts:FluentUI.dismiss_24_regular}"
+                            FontFamily="{x:Static fonts:FluentUI.FontFamily}"
+                            FontSize="18"
+                            Background="Transparent"
+                            TextColor="{StaticResource TextSecondaryDark}"
+                            Padding="6"
+                            Clicked="OnCancelClicked"/>
+                </Grid>
+
+                <!-- Live Preview Pill -->
+                <Border x:Name="PreviewBorder"
+                        HeightRequest="52"
+                        StrokeShape="RoundRectangle 14"
+                        StrokeThickness="1"
+                        Stroke="{StaticResource DarkBorderStrong}"
+                        Padding="14,0">
+                    <Grid ColumnDefinitions="*,Auto">
+                        <Label x:Name="PreviewNameLabel"
+                               Text="Preview"
+                               FontFamily="OpenSansSemibold"
+                               FontSize="15"
+                               TextColor="White"
+                               VerticalOptions="Center"/>
+                        <Label x:Name="PreviewHexLabel"
+                               Text="#1B7A43"
+                               FontFamily="OpenSansSemibold"
+                               FontSize="13"
+                               TextColor="White"
+                               VerticalOptions="Center"
+                               Grid.Column="1"/>
+                    </Grid>
+                </Border>
+
+                <!-- Curated Swatches -->
+                <VerticalStackLayout Spacing="6">
+                    <Label Text="Quick Swatches" Style="{StaticResource Caption1Strong}" TextColor="{StaticResource TextSecondaryDark}"/>
+                    <FlexLayout x:Name="SwatchesContainer"
+                                Direction="Row"
+                                Wrap="Wrap"
+                                AlignItems="Center"
+                                JustifyContent="Start"/>
+                </VerticalStackLayout>
+
+                <!-- Fine-Tune RGB Sliders -->
+                <Border Style="{StaticResource SubtleSurfaceStyle}" Padding="12">
+                    <VerticalStackLayout Spacing="8">
+                        <Grid ColumnDefinitions="24,*,34" ColumnSpacing="8">
+                            <Label Text="R" FontFamily="OpenSansSemibold" TextColor="#F87171" VerticalOptions="Center"/>
+                            <Slider x:Name="RedSlider" Grid.Column="1" Minimum="0" Maximum="255" MinimumTrackColor="#EF4444" ThumbColor="#EF4444" ValueChanged="OnRgbSliderChanged"/>
+                            <Label x:Name="RedValueLabel" Grid.Column="2" Text="27" FontSize="12" HorizontalTextAlignment="End" VerticalOptions="Center" TextColor="{StaticResource TextSecondaryDark}"/>
+                        </Grid>
+                        <Grid ColumnDefinitions="24,*,34" ColumnSpacing="8">
+                            <Label Text="G" FontFamily="OpenSansSemibold" TextColor="#4ADE80" VerticalOptions="Center"/>
+                            <Slider x:Name="GreenSlider" Grid.Column="1" Minimum="0" Maximum="255" MinimumTrackColor="#22C55E" ThumbColor="#22C55E" ValueChanged="OnRgbSliderChanged"/>
+                            <Label x:Name="GreenValueLabel" Grid.Column="2" Text="122" FontSize="12" HorizontalTextAlignment="End" VerticalOptions="Center" TextColor="{StaticResource TextSecondaryDark}"/>
+                        </Grid>
+                        <Grid ColumnDefinitions="24,*,34" ColumnSpacing="8">
+                            <Label Text="B" FontFamily="OpenSansSemibold" TextColor="#60A5FA" VerticalOptions="Center"/>
+                            <Slider x:Name="BlueSlider" Grid.Column="1" Minimum="0" Maximum="255" MinimumTrackColor="#3B82F6" ThumbColor="#3B82F6" ValueChanged="OnRgbSliderChanged"/>
+                            <Label x:Name="BlueValueLabel" Grid.Column="2" Text="67" FontSize="12" HorizontalTextAlignment="End" VerticalOptions="Center" TextColor="{StaticResource TextSecondaryDark}"/>
+                        </Grid>
+
+                        <Grid ColumnDefinitions="Auto,*" ColumnSpacing="10" Margin="0,4,0,0">
+                            <Label Text="Hex" Style="{StaticResource Caption1Strong}" VerticalOptions="Center" TextColor="{StaticResource TextSecondaryDark}"/>
+                            <Border Grid.Column="1" Padding="10,0" StrokeShape="RoundRectangle 10" Stroke="{StaticResource DarkBorderStrong}" Background="{StaticResource DarkSecondaryBackground}">
+                                <Entry x:Name="HexEntry" Placeholder="#1B7A43" FontSize="14" TextChanged="OnHexEntryChanged"/>
+                            </Border>
+                        </Grid>
+                    </VerticalStackLayout>
+                </Border>
+
+                <!-- Action Buttons -->
+                <Grid ColumnDefinitions="*,*" ColumnSpacing="10">
+                    <Button Text="Cancel" Style="{StaticResource OutlineButton}" Clicked="OnCancelClicked"/>
+                    <Button Grid.Column="1" Text="Apply Color" Clicked="OnApplyClicked"/>
+                </Grid>
+
+            </VerticalStackLayout>
+        </Border>
+    </Grid>
+</ContentPage>

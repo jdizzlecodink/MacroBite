@@ -3,6 +3,7 @@
              xmlns:x="http://schemas.microsoft.com/winfx/2009/xaml"
              xmlns:pageModels="clr-namespace:MacroBite.PageModels"
              xmlns:models="clr-namespace:MacroBite.Models"
+             xmlns:fonts="clr-namespace:Fonts"
              xmlns:toolkit="http://schemas.microsoft.com/dotnet/2022/maui/toolkit"
              x:DataType="pageModels:ManageMetaPageModel"
              x:Class="MacroBite.Pages.ManageMetaPage"
@@ -37,12 +38,31 @@
     <ScrollView>
         <VerticalStackLayout Spacing="16" Padding="{StaticResource LayoutPadding}">
 
+            <!-- RBAC Notice for General Users -->
+            <Border IsVisible="{Binding IsReadOnly}"
+                    Padding="14,10"
+                    StrokeShape="RoundRectangle 14"
+                    Stroke="{StaticResource ProteinColor}"
+                    Background="{StaticResource ProteinSoftDark}">
+                <HorizontalStackLayout Spacing="10">
+                    <Label Text="{x:Static fonts:FluentUI.lock_closed_24_regular}"
+                           FontFamily="{x:Static fonts:FluentUI.FontFamily}"
+                           FontSize="18"
+                           TextColor="{StaticResource ProteinTextDark}"
+                           VerticalOptions="Center"/>
+                    <Label Text="Signed in as General User. Admin permissions are required to add, edit, recolor, or delete global meal categories and dietary tags."
+                           Style="{StaticResource Caption1}"
+                           TextColor="{StaticResource ProteinTextDark}"
+                           VerticalOptions="Center"/>
+                </HorizontalStackLayout>
+            </Border>
+
             <!-- Meal Categories Card -->
             <Border Style="{StaticResource CardStyle}">
                 <VerticalStackLayout Spacing="12">
                     <VerticalStackLayout Spacing="2">
                         <Label Text="Meal Categories" Style="{StaticResource Title2}"/>
-                        <Label Text="Organize recipes by Breakfast, Lunch, Dinner, Snack, or custom meal types"
+                        <Label Text="Tap any color box to pick a new color visually, or edit the hex code directly"
                                Style="{StaticResource Caption2}"
                                TextColor="{StaticResource TextMutedDark}"/>
                     </VerticalStackLayout>
@@ -50,13 +70,18 @@
                     <VerticalStackLayout Spacing="10" BindableLayout.ItemsSource="{Binding Categories}">
                         <BindableLayout.ItemTemplate>
                             <DataTemplate x:DataType="models:Category">
-                                <Grid ColumnSpacing="8" ColumnDefinitions="4*,2.5*,32,Auto">
+                                <Grid ColumnSpacing="8" ColumnDefinitions="4*,2.5*,38,Auto">
                                     <Border Style="{StaticResource MetaEntryBorder}">
-                                        <Entry Text="{Binding Title}" FontSize="15" SemanticProperties.Description="Title" />
+                                        <Entry Text="{Binding Title}"
+                                               FontSize="15"
+                                               IsEnabled="{Binding IsAdmin, Source={RelativeSource AncestorType={x:Type pageModels:ManageMetaPageModel}}, x:DataType=pageModels:ManageMetaPageModel}"
+                                               SemanticProperties.Description="Title" />
                                     </Border>
 
                                     <Border Grid.Column="1" Style="{StaticResource MetaEntryBorder}">
-                                        <Entry Text="{Binding Color}" FontSize="14" x:Name="ColorEntry"
+                                        <Entry Text="{Binding Color}"
+                                               FontSize="14"
+                                               IsEnabled="{Binding IsAdmin, Source={RelativeSource AncestorType={x:Type pageModels:ManageMetaPageModel}}, x:DataType=pageModels:ManageMetaPageModel}"
                                                SemanticProperties.Description="Color"
                                                SemanticProperties.Hint="Category color in HEX format">
                                             <Entry.Behaviors>
@@ -68,20 +93,29 @@
                                         </Entry>
                                     </Border>
 
+                                    <!-- Clickable Color Swatch Box -->
                                     <Border Grid.Column="2"
-                                            HeightRequest="30"
-                                            WidthRequest="30"
-                                            StrokeShape="RoundRectangle 8"
-                                            StrokeThickness="1"
-                                            Stroke="{StaticResource DarkBorder}"
+                                            HeightRequest="36"
+                                            WidthRequest="36"
+                                            StrokeShape="RoundRectangle 10"
+                                            StrokeThickness="2"
+                                            Stroke="{StaticResource DarkBorderStrong}"
                                             VerticalOptions="Center"
                                             Padding="0"
-                                            BackgroundColor="{Binding Text, Source={x:Reference ColorEntry}, x:DataType=Entry}"/>
+                                            Background="{Binding ColorBrush}"
+                                            SemanticProperties.Description="Tap to change category color">
+                                        <Border.GestureRecognizers>
+                                            <TapGestureRecognizer
+                                                Command="{Binding PickCategoryColorCommand, Source={RelativeSource AncestorType={x:Type pageModels:ManageMetaPageModel}}, x:DataType=pageModels:ManageMetaPageModel}"
+                                                CommandParameter="{Binding .}"/>
+                                        </Border.GestureRecognizers>
+                                    </Border>
 
                                     <Button Grid.Column="3"
                                             ImageSource="{StaticResource IconDelete}"
                                             Background="Transparent"
                                             Padding="6"
+                                            IsVisible="{Binding IsAdmin, Source={RelativeSource AncestorType={x:Type pageModels:ManageMetaPageModel}}, x:DataType=pageModels:ManageMetaPageModel}"
                                             Command="{Binding DeleteCategoryCommand, Source={RelativeSource AncestorType={x:Type pageModels:ManageMetaPageModel}}, x:DataType=pageModels:ManageMetaPageModel}"
                                             CommandParameter="{Binding .}"
                                             SemanticProperties.Description="Delete" />
@@ -90,7 +124,7 @@
                         </BindableLayout.ItemTemplate>
                     </VerticalStackLayout>
 
-                    <Grid ColumnSpacing="10" ColumnDefinitions="*,Auto" Margin="0,6,0,0">
+                    <Grid ColumnSpacing="10" ColumnDefinitions="*,Auto" Margin="0,6,0,0" IsVisible="{Binding IsAdmin}">
                         <Button Text="Save Meal Categories" Command="{Binding SaveCategoriesCommand}" Grid.Column="0" />
                         <Button ImageSource="{StaticResource IconAdd}" Command="{Binding AddCategoryCommand}" Grid.Column="1" SemanticProperties.Description="Add category" />
                     </Grid>
@@ -102,7 +136,7 @@
                 <VerticalStackLayout Spacing="12">
                     <VerticalStackLayout Spacing="2">
                         <Label Text="Dietary Tags" Style="{StaticResource Title2}" />
-                        <Label Text="Color-coded tags for High Protein, Keto, Gluten-Free, Meal Prep, and more"
+                        <Label Text="Tap any color box to change a dietary tag's badge color"
                                Style="{StaticResource Caption2}"
                                TextColor="{StaticResource TextMutedDark}"/>
                     </VerticalStackLayout>
@@ -110,13 +144,18 @@
                     <VerticalStackLayout Spacing="10" BindableLayout.ItemsSource="{Binding Tags}">
                         <BindableLayout.ItemTemplate>
                             <DataTemplate x:DataType="models:Tag">
-                                <Grid ColumnSpacing="8" ColumnDefinitions="4*,2.5*,32,Auto">
+                                <Grid ColumnSpacing="8" ColumnDefinitions="4*,2.5*,38,Auto">
                                     <Border Style="{StaticResource MetaEntryBorder}">
-                                        <Entry Text="{Binding Title}" FontSize="15" SemanticProperties.Description="Title" />
+                                        <Entry Text="{Binding Title}"
+                                               FontSize="15"
+                                               IsEnabled="{Binding IsAdmin, Source={RelativeSource AncestorType={x:Type pageModels:ManageMetaPageModel}}, x:DataType=pageModels:ManageMetaPageModel}"
+                                               SemanticProperties.Description="Title" />
                                     </Border>
 
                                     <Border Grid.Column="1" Style="{StaticResource MetaEntryBorder}">
-                                        <Entry Text="{Binding Color}" FontSize="14" x:Name="ColorEntry"
+                                        <Entry Text="{Binding Color}"
+                                               FontSize="14"
+                                               IsEnabled="{Binding IsAdmin, Source={RelativeSource AncestorType={x:Type pageModels:ManageMetaPageModel}}, x:DataType=pageModels:ManageMetaPageModel}"
                                                SemanticProperties.Description="Color"
                                                SemanticProperties.Hint="Tag color in HEX format">
                                             <Entry.Behaviors>
@@ -128,29 +167,37 @@
                                         </Entry>
                                     </Border>
 
+                                    <!-- Clickable Color Swatch Box -->
                                     <Border Grid.Column="2"
-                                            HeightRequest="30"
-                                            WidthRequest="30"
-                                            StrokeShape="RoundRectangle 8"
-                                            StrokeThickness="1"
-                                            Stroke="{StaticResource DarkBorder}"
+                                            HeightRequest="36"
+                                            WidthRequest="36"
+                                            StrokeShape="RoundRectangle 10"
+                                            StrokeThickness="2"
+                                            Stroke="{StaticResource DarkBorderStrong}"
                                             VerticalOptions="Center"
                                             Padding="0"
-                                            BackgroundColor="{Binding Text, Source={x:Reference ColorEntry}, x:DataType=Entry}"/>
+                                            Background="{Binding ColorBrush}"
+                                            SemanticProperties.Description="Tap to change tag color">
+                                        <Border.GestureRecognizers>
+                                            <TapGestureRecognizer
+                                                Command="{Binding PickTagColorCommand, Source={RelativeSource AncestorType={x:Type pageModels:ManageMetaPageModel}}, x:DataType=pageModels:ManageMetaPageModel}"
+                                                CommandParameter="{Binding .}"/>
+                                        </Border.GestureRecognizers>
+                                    </Border>
 
                                     <Button Grid.Column="3"
                                             ImageSource="{StaticResource IconDelete}"
                                             Background="Transparent"
                                             Padding="6"
+                                            IsVisible="{Binding IsAdmin, Source={RelativeSource AncestorType={x:Type pageModels:ManageMetaPageModel}}, x:DataType=pageModels:ManageMetaPageModel}"
                                             Command="{Binding DeleteTagCommand, Source={RelativeSource AncestorType={x:Type pageModels:ManageMetaPageModel}}, x:DataType=pageModels:ManageMetaPageModel}"
-                                            CommandParameter="{Binding .}"
-                                            SemanticProperties.Description="Delete" />
+                                            CommandParameter="{Binding .}"/>
                                 </Grid>
                             </DataTemplate>
                         </BindableLayout.ItemTemplate>
                     </VerticalStackLayout>
 
-                    <Grid ColumnSpacing="10" ColumnDefinitions="*,Auto" Margin="0,6,0,0">
+                    <Grid ColumnSpacing="10" ColumnDefinitions="*,Auto" Margin="0,6,0,0" IsVisible="{Binding IsAdmin}">
                         <Button Text="Save Dietary Tags" Command="{Binding SaveTagsCommand}" Grid.Column="0" />
                         <Button ImageSource="{StaticResource IconAdd}" Command="{Binding AddTagCommand}" Grid.Column="1" SemanticProperties.Description="Add tag" />
                     </Grid>
