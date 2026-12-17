@@ -1,6 +1,6 @@
-# MacroBite
+# MacroBite (WIP)
 
-A dark-mode cross-platform .NET 9 MAUI application for creating, tracking, and sharing healthy, macro-friendly recipes.
+A dark-mode cross-platform `.NET 9 MAUI` application for creating, tracking, and sharing healthy/macro-friendly recipes.
 
 ## Features
 - **Personal Daily Macro Goals**: Customize daily targets for Calories, Protein, Carbs, and Fat with live progress bars, remaining readouts, and one-tap meal logging.
